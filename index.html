@@ -290,6 +290,9 @@ body.coldrag *{cursor:col-resize!important}
 /* creaciones: sub column */
 .cre{display:grid;grid-template-columns:220px 1fr;min-height:100%}
 .folders{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.fichause{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.fu{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;border:1px solid var(--line);font-size:12px}.fu img{width:28px;height:28px;border-radius:999px;object-fit:cover}.fu.on{border-color:#ec4899;background:rgba(236,72,153,.14);color:#f9a8d4}
+.nsfwpill{display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em}.nsfwpill i{width:26px;height:15px;border-radius:999px;background:var(--line);position:relative;transition:.2s}.nsfwpill i:after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:999px;background:#fff;transition:.2s}.nsfwpill.on{border-color:#f97316;color:#fdba74}.nsfwpill.on i{background:#f97316}.nsfwpill.on i:after{left:13px}
+.nsfwsheet .pslot{aspect-ratio:16/9;max-width:420px}.phero.empty{flex-direction:column;gap:14px}.phero .phcta{position:relative;z-index:2}
 .cacts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0 4px}.cact{display:grid!important;justify-items:center;align-content:start;grid-template-columns:1fr;gap:4px;height:auto!important;line-height:1.2;text-align:center;min-width:68px;padding:6px 4px;border-radius:12px;font-size:11px;color:var(--mut,#9a9a9a);background:transparent;border:0;cursor:pointer}.cact svg{width:34px;height:34px;padding:8px;border-radius:999px;border:1px solid var(--line);box-sizing:border-box}.cact:hover{color:inherit}.cact:hover svg{border-color:#ec4899;color:#f9a8d4}.cact:first-child svg{background:linear-gradient(135deg,#f472b6,#a855f7);color:#fff;border:0}
 .appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:60px}.appcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:inherit;transition:.2s}.appcard:hover{border-color:#ec4899;transform:translateY(-2px)}.appcard .appic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(244,114,182,.18),rgba(168,85,247,.18));color:#f9a8d4;margin-bottom:8px}.appcard b{font-size:15px}.appcard small{color:#f9a8d4;font-size:12px}.appcard p{margin:4px 0 0;font-size:12.5px;color:var(--mut,#9a9a9a);line-height:1.45}.appcard i{font-style:normal;font-size:11px;color:var(--mut,#9a9a9a);margin-top:8px}
 .projbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut,#9a9a9a);margin-bottom:4px}.projbar>span{display:flex;align-items:center;gap:6px}.projbtn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;background:transparent;color:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.projmini{justify-content:center;margin:0 auto 8px;width:fit-content;background:var(--bg);border-radius:999px;padding:3px 4px 3px 12px;position:relative;z-index:2;box-shadow:0 0 0 6px var(--bg)}.projbtn.on{border-color:#ec4899;color:#f9a8d4}
@@ -1753,11 +1756,12 @@ function compsActive(c, scene = '') {
 }
 function selItem(key) { if (key === 'prenda' && S.nsfw) return null; return libItem(TILE_LIB[key], S.sel[key]); }
 function selDesc(key) { const it = selItem(key); return it ? (it.desc || it.name) : ''; }
+function sheetOf(c) { const f = c.useFicha && (c.fichas || []).find(x => x.id === c.useFicha && x.img); return f ? f.img : c.sheet.main; }
 function origRefs() { return S.refs.map((r, i) => ({ tag: '@IMG' + (i + 1), what: 'referencia', ref: r })); }
 function refList() { // @IMG1 ficha · @IMG2 copia · resto
   const c = char(); const L = [];
-  L.push({ tag: '@IMG1', what: `ficha de ${c.name}`, ref: c.sheet.main });
-  if (S.nsfw && c.sheet.body) L.push({ tag: '@IMG' + (L.length + 1), what: `cuerpo de ${c.name}`, ref: c.sheet.body });
+  L.push({ tag: '@IMG1', what: `ficha de ${c.name}`, ref: sheetOf(c) });
+  if (S.nsfw && (c.sheet.nsfw || c.sheet.body)) L.push({ tag: '@IMG' + (L.length + 1), what: c.sheet.nsfw ? `ficha NSFW de ${c.name}` : `cuerpo de ${c.name}`, ref: c.sheet.nsfw || c.sheet.body });
   if (S.copyRef && S.copyMode === 'misma') L.push({ tag: '@IMG' + (L.length + 1), what: 'foto a recrear', ref: S.copyRef });
   for (const k of ['prenda', 'peinado', 'lugar']) { const it = selItem(k); if (it && it.img) L.push({ tag: '@IMG' + (L.length + 1), what: TILE_LBL[k].toLowerCase() + ': ' + it.name, ref: it.img }); }
   c.comps.filter(x => x.modo === 'foto' && x.img && compsActive(c).includes(x)).forEach(x => L.push({ tag: '@IMG' + (L.length + 1), what: x.name, ref: x.img }));
@@ -1980,7 +1984,7 @@ R.perfil = () => {
   const cover = src(c.avatar) || src(c.sheet.face) || src(c.sheet.main);
   const side = `
   <div class="phero ${cover ? '' : 'empty'}">
-    ${cover ? `<img src="${cover}" alt="">` : `<span class="phl">${esc((c.name || '?')[0])}</span>`}
+    ${cover ? `<img src="${cover}" alt="">` : `<span class="phl">${esc((c.name || '?')[0])}</span><button class="btn sm phcta" data-a="setAvatar">＋ Poner su foto de portada</button>`}
     <button class="phedit" data-a="setAvatar" title="Cambiar foto">✎</button>
     <span class="phst ${c.public ? 'ok' : ''}">${c.public ? '✓ CANON' : 'BORRADOR'}</span>
     <div class="phtxt"><div class="phname">${esc(c.name)}</div><div class="phh">${esc(c.handle || '')}${igUrl ? ` <a href="${esc(igUrl)}" target="_blank" rel="noopener" title="Abrir su Instagram">↗</a>` : ''}</div>
@@ -2008,11 +2012,13 @@ R.perfil = () => {
     const ready = ['main', 'face', 'body'].filter(k => src(c.sheet[k])).length;
     const DAT = [['Edad', c.age], ['Altura', c.height], ['Pelo', c.hair], ['Ojos', c.eyes], ['Peinado', c.hairstyle], ['Origen', c.origin], ['Nacida', c.born], ['Idiomas', c.langs]].filter(x => x[1]);
     body = `<div class="row pact" style="flex-wrap:wrap;gap:8px"><button class="btn acc" data-go="crear">${ic('image', 'width="14" height="14"')} Crear imagen con ${esc(shortName(c))}</button><button class="btn" data-a="editChar">✎ Editar sus datos</button><button class="btn" data-a="newFicha">＋ Nueva ficha</button><button class="btn" data-a="delChar" title="Borrar personaje">${ic('trash', 'width="14" height="14"')}</button></div>
-      <div class="between"><span class="lbl" style="color:var(--ink)">Sus fichas ${ready === 3 ? '<span class="pok">✓ listas</span>' : `<span class="pmid">${ready} de 3</span>`}</span></div>
+      ${(() => { const up = (c.fichas || []).filter(f => f.img); const cur = up.some(f => f.id === c.useFicha) ? c.useFicha : ''; return `<div class="fichause"><span class="lbl">Para crear sus fotos se usa</span><div class="row" style="gap:6px;flex-wrap:wrap"><button class="fu ${cur ? '' : 'on'}" data-useficha="">${src(c.sheet.main) ? `<img src="${src(c.sheet.main)}">` : ''}La ficha principal</button>${up.map(f => `<button class="fu ${cur === f.id ? 'on' : ''}" data-useficha="${f.id}"><img src="${src(f.img)}">${esc(f.name)}</button>`).join('')}${up.length ? '' : '<span class="note">Sube una ficha tuya abajo («Tus fichas subidas») para poder elegirla.</span>'}</div></div>`; })()}
+      <div class="between"><span class="lbl" style="color:var(--ink)">Sus fichas ${ready === 3 ? '<span class="pok">✓ listas</span>' : `<span class="pmid">${ready} de 3</span>`}</span><button class="nsfwpill ${S.nsfw ? 'on' : ''}" data-a="nsfwToggle" title="Activa el modo NSFW en toda la app">🔥 NSFW <i></i></button></div>
       <div class="psheet">
         <div class="pscol">${sl('face', 'Cara', 'cuatro ángulos: frente, perfil, tres cuartos y espalda', 'face')}${sl('body', 'Cuerpo', 'frente, perfil y espalda', 'body')}</div>
         ${sl('main', 'Principal', 'sus cuatro vistas y su cuerpo entero de frente y de perfil', 'main')}
       </div>
+      ${S.nsfw ? `<div class="stack"><span class="lbl" style="color:var(--ink)">🔥 Ficha NSFW <span class="pmid">${src(c.sheet.nsfw) ? 'lista' : 'opcional'}</span></span><div class="psheet nsfwsheet">${sl('nsfw', 'NSFW', 'su cuerpo de frente, perfil y espalda para el modo 🔥 (si no hay, se usa la de Cuerpo)', 'body')}</div><p class="note">Con 🔥 activado, esta ficha va como referencia de su cuerpo en lugar de la de Cuerpo. Fuera del modo 🔥 no se usa nunca.</p></div>` : ''}
       <div class="stack"><span class="lbl" style="color:var(--ink)">Tus fichas subidas · ${c.fichas.length}</span>
         <div class="pfichas">${c.fichas.map(f => `<div class="pfi"><div class="im" data-fichaimg="${f.id}">${f.img ? `<img src="${src(f.img)}" alt="">` : '＋'}</div><span>${esc(f.name)}</span><a data-fichadel="${f.id}" title="Borrar">✕</a></div>`).join('')}<button class="pfi add" data-a="newFicha"><div class="im">＋</div><span>Nueva</span></button></div></div>
       ${DAT.length || c.chips.length ? `<div class="stack"><span class="lbl" style="color:var(--ink)">Sus datos</span><div class="pdat">${DAT.map(([l, v]) => `<button class="pd" data-a="editDatos"><small>${l}</small><b>${esc(v)}</b></button>`).join('')}${c.chips.map(t => `<span class="pd tagd"><b>${esc(t)}</b></span>`).join('')}</div></div>` : ''}
@@ -3201,9 +3207,9 @@ const A = {
   modelInfo: () => modelInfoModal(false), vModelInfo: () => modelInfoModal(true),
   async genImg() { if (S.imgMode === 'orig') { const p = String(S.img.raw || '').trim(); if (!p) return toast('Escribe el prompt'); const R = origRefs(); if (viaKey('img')) return directGen('img', p, R); await copy(p); return importResultModal('img', p, R); }
     const p = S.imgMode === 'pro' ? S.img.prompt : buildImgPrompt(); if (viaKey('img')) return directGen('img', p, refList()); await copy(p); importResultModal('img', p, refList()); },
-  refSheet() { const m = char().sheet.main; if (!m) return toast('Aún no tiene ficha principal'); if (!S.refs.includes(m)) S.refs.unshift(m); save(); render(); },
-  async genVid() { const p = buildVidPrompt(); const c = char(); const R = [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: c.sheet.main }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean); if (viaKey('vid')) return directGen('vid', p, R); await copy(p); importResultModal('vid', p, [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: c.sheet.main }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean)); },
-  async genMotion() { if (!S.vid.motionRef) return toast('Primero sube el vídeo a recrear'); const p = buildMotionPrompt(); const R = [{ tag: 'image_1', what: 'ficha', ref: char().sheet.main }, S.vid.imgRef && { tag: 'image_2', what: 'referencia', ref: S.vid.imgRef }].filter(Boolean); if (viaKey('motion')) return directGen('motion', p, R); await copy(p); importResultModal('vid', p, R); },
+  refSheet() { const m = sheetOf(char()); if (!m) return toast('Aún no tiene ficha principal'); if (!S.refs.includes(m)) S.refs.unshift(m); save(); render(); },
+  async genVid() { const p = buildVidPrompt(); const c = char(); const R = [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: sheetOf(c) }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean); if (viaKey('vid')) return directGen('vid', p, R); await copy(p); importResultModal('vid', p, [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: sheetOf(c) }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean)); },
+  async genMotion() { if (!S.vid.motionRef) return toast('Primero sube el vídeo a recrear'); const p = buildMotionPrompt(); const R = [{ tag: 'image_1', what: 'ficha', ref: sheetOf(char()) }, S.vid.imgRef && { tag: 'image_2', what: 'referencia', ref: S.vid.imgRef }].filter(Boolean); if (viaKey('motion')) return directGen('motion', p, R); await copy(p); importResultModal('vid', p, R); },
   modelSheet(e) { modelSheet(e.target.closest('[data-kind]')?.dataset.kind || genKind()); },
   pickModel(e) { modelPicker(e.target.closest('[data-kind]')?.dataset.kind || genKind()); }, jobs: jobsModal,
   vidSheet() { S.vid.useSheet = !S.vid.useSheet; save(); render(); },
@@ -3659,8 +3665,8 @@ document.addEventListener('click', async e => {
   if ((el = d('[data-ptab]'))) { S.perfilTab = el.dataset.ptab; save(); return render(); }
   if ((el = d('[data-char]'))) { S.active = el.dataset.char; S.img.prompt = ''; save(); return render(); }
   if ((el = d('[data-delchip]'))) { char().chips.splice(+el.dataset.delchip, 1); save(); return render(); }
-  if ((el = d('[data-sheetprompt]'))) { e.stopPropagation(); return copy(SHEET_PROMPTS[el.dataset.sheetprompt](char())); }
-  if ((el = d('[data-sheet]'))) { const [f] = await pickFiles(); if (!f) return; const c = char(); c.sheet[el.dataset.sheet] = await putMedia(f); if (!c.avatar && el.dataset.sheet !== 'body') c.avatar = c.sheet[el.dataset.sheet]; S.img.prompt = ''; save(); return render(); }
+  if ((el = d('[data-sheetprompt]'))) { e.stopPropagation(); const f = SHEET_PROMPTS[el.dataset.sheetprompt] || SHEET_PROMPTS.body; return copy(f(char())); }
+  if ((el = d('[data-sheet]'))) { const [f] = await pickFiles(); if (!f) return; const c = char(); c.sheet[el.dataset.sheet] = await putMedia(f); if (!c.avatar && !['body', 'nsfw'].includes(el.dataset.sheet)) c.avatar = c.sheet[el.dataset.sheet]; S.img.prompt = ''; save(); return render(); }
   if ((el = d('[data-fichaimg]'))) { const [f] = await pickFiles(); if (!f) return; char().fichas.find(x => x.id === el.dataset.fichaimg).img = await putMedia(f); save(); return render(); }
   if ((el = d('[data-fichadel]'))) { const c = char(); c.fichas = c.fichas.filter(x => x.id !== el.dataset.fichadel); save(); return render(); }
   if ((el = d('[data-untile]'))) { e.stopPropagation(); S.sel[el.dataset.untile] = ''; if (el.dataset.untile === 'prenda') S.sel.color = ''; S.receta = ''; S.img.prompt = ''; save(); return render(); }
@@ -3683,6 +3689,7 @@ document.addEventListener('click', async e => {
   if ((el = d('[data-receta]'))) { return applyReceta(RECETAS.find(r => r.id === el.dataset.receta)); }
   if ((el = d('[data-animate]'))) { const p = S.creaciones.find(x => x.id === el.dataset.animate); S.vid.que = 'crear'; S.vid.startRef = p.media; save(); return render(); }
   if ((el = d('[data-cact]'))) { e.stopPropagation(); const [a, id] = el.dataset.cact.split('|'); creAct(a, id); return; }
+  if ((el = d('[data-useficha]'))) { const c = char(); c.useFicha = el.dataset.useficha; S.img.prompt = ''; save(); render(); return toast(c.useFicha ? 'Sus fotos se crearán con «' + ((c.fichas.find(f => f.id === c.useFicha) || {}).name || 'tu ficha') + '»' : 'Sus fotos se crearán con la ficha principal'); }
   if ((el = d('[data-delref]'))) { e.stopPropagation(); S.refs.splice(+el.dataset.delref, 1); save(); return render(); }
   if ((el = d('[data-apptool]'))) { return pickForTool(el.dataset.apptool); }
   if ((el = d('[data-favcre]'))) { e.stopPropagation(); const x = S.creaciones.find(y => y.id === el.dataset.favcre); x.fav = !x.fav; save(); return render(); }
@@ -3777,7 +3784,7 @@ document.addEventListener('drop', async e => {
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-sec]')) { S.open = S.open || {}; S.open[d.dataset.sec] = d.open; save(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeMenu(); if (F.open) { F.open = false; fbStop(); paintFb(); } } });
 /* ---------- accesibilidad: todo lo que se toca también se alcanza con el teclado y tiene nombre ---------- */
-const CLICKABLE = '[data-delref],[data-cact],[data-apptool],[data-a],[data-go],[data-pick],[data-cre],[data-choose],[data-tile],[data-folder],[data-receta],[data-wz],[data-wzstep],[data-wizmode],[data-amode],[data-amodel],[data-atag],[data-char],[data-filter],[data-imgmodel],[data-vidmodel],[data-vmotor],[data-vcam],[data-vstyle],[data-vratio],[data-ratio],[data-vbox],[data-sheet],[data-color],[data-compt],[data-recreate],[data-recreate2],[data-copy],[data-paptab],[data-fichaimg],[data-compimg],[data-guia],[data-mv],[data-ptab],[data-size],[data-imgq],[data-vq],[data-fbtipo],[data-untile],[data-unvbox],[data-favcre],[data-favref],[data-animate],[data-restore],[data-purge],[data-apikey],[data-snapgo],[data-snapdl],[data-lvuse],[data-choose]';
+const CLICKABLE = '[data-useficha],[data-delref],[data-cact],[data-apptool],[data-a],[data-go],[data-pick],[data-cre],[data-choose],[data-tile],[data-folder],[data-receta],[data-wz],[data-wzstep],[data-wizmode],[data-amode],[data-amodel],[data-atag],[data-char],[data-filter],[data-imgmodel],[data-vidmodel],[data-vmotor],[data-vcam],[data-vstyle],[data-vratio],[data-ratio],[data-vbox],[data-sheet],[data-color],[data-compt],[data-recreate],[data-recreate2],[data-copy],[data-paptab],[data-fichaimg],[data-compimg],[data-guia],[data-mv],[data-ptab],[data-size],[data-imgq],[data-vq],[data-fbtipo],[data-untile],[data-unvbox],[data-favcre],[data-favref],[data-animate],[data-restore],[data-purge],[data-apikey],[data-snapgo],[data-snapdl],[data-lvuse],[data-choose]';
 function a11y() {
   for (const el of document.body.querySelectorAll(CLICKABLE)) { if (el.matches('button,a[href],input,select,textarea,summary,label') || el.hasAttribute('tabindex')) continue; el.tabIndex = 0; if (!el.hasAttribute('role')) el.setAttribute('role', 'button'); }
   for (const el of document.body.querySelectorAll('button:not([aria-label]),[role=button]:not([aria-label])')) if (!el.textContent.trim() && el.title) el.setAttribute('aria-label', el.title);
@@ -4475,7 +4482,7 @@ async function storiesOn(cre) {
 }
 function creActs(p) {
   if (!p) return '';
-  const L = p.kind === 'img' ? [['dl','down','Descargar'],['recrear','spark','Recrear'],['t:up4k','plus','Ampliar a 4K'],['t:vari','photos','Variación'],['stories','book','Historias'],['t:nobg','image','Quitar fondo'],['t:nologo','check','Quitar logos'],['copyP','note','Copiar prompt'],['hide','moon', p.hidden ? 'Mostrar' : 'Ocultar']]
+  const L = p.kind === 'img' ? [['dl','down','Descargar'],['recrear','spark','Recrear'],['avatar','user','De portada'],['t:up4k','plus','Ampliar a 4K'],['t:vari','photos','Variación'],['stories','book','Historias'],['t:nobg','image','Quitar fondo'],['t:nologo','check','Quitar logos'],['copyP','note','Copiar prompt'],['hide','moon', p.hidden ? 'Mostrar' : 'Ocultar']]
     : [['dl','down','Descargar'],['copyP','note','Copiar prompt'],['hide','moon', p.hidden ? 'Mostrar' : 'Ocultar']];
   return `<div class="cacts">${L.map(([a, i, t]) => `<button class="cact" data-cact="${a}|${p.id}" title="${esc(t)}">${ic(i, 'width="16" height="16"')}<span>${esc(t)}</span></button>`).join('')}</div>`;
 }
@@ -4483,6 +4490,7 @@ async function creAct(a, id) {
   const p = S.creaciones.find(x => x.id === id); if (!p) return;
   if (a === 'dl') { const x = document.createElement('a'); x.href = src(p.media); x.download = 'saga-' + p.id; x.click(); return; }
   if (a === 'recrear') { S.picked.cre = p.id; return A.creAsRef(); }
+  if (a === 'avatar') { const c = S.chars.find(x => x.id === p.char) || char(); c.avatar = p.media; save(); render(); return toast('Ahora es la portada de ' + c.name); }
   if (a === 'copyP') { if (!p.prompt) return toast('Esta creación no tiene prompt guardado'); await copy(p.prompt); return toast('Prompt copiado'); }
   if (a === 'hide') { p.hidden = !p.hidden; save(); render(); return toast(p.hidden ? 'Oculta: la ves en Creaciones · Ocultas' : 'Vuelve a verse'); }
   if (a === 'stories') return storiesOn(p);
