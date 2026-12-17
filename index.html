@@ -1433,6 +1433,10 @@ const VSPEC = {
   veo31:{d:[4,6,8],res:{'720p':'','1080p':'','4k':'fal · Pollo'},ar:['9:16','16:9']},
   h3:{dur:[5,15],res:{'480p':'','768p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
   k25:{d:[5,10],res:{'720p':'','1080p':''},ar:['9:16','1:1','16:9']},
+  hwan:{dur:[2,45],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
+  hwanp:{dur:[2,45],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
+  k45:{dur:[3,45],res:{'480p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
+  muse2:{dur:[4,30],res:{'720p':''},ar:['9:16','3:4','1:1','4:3','16:9','21:9']},
   wan30:{dur:[2,30],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9']},
   wan30p:{dur:[2,30],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9']},
   wan27:{dur:[2,15],res:{'720p':'','1080p':''},ar:['9:16','3:4','1:1','4:3','16:9']},
@@ -1478,6 +1482,10 @@ const VID_MODELS = [
   { top:1, id:'veo31', maxDur:8, n:'Veo 3.1', p:'Higgsfield · fal · WaveSpeed · Wiro · Pollo', refs:3, tarifa:'', info:'El de más calidad (y el más caro).' },
   { top:1, id:'h3',    n:'Minimax H3 Max', p:'Higgsfield · fal', refs:2, tarifa:'', info:'Muy expresivo en caras y gestos.' },
   { top:1, id:'k25',   n:'Kling 2.5', p:'WaveSpeed', refs:1, tarifa:'', info:'Imagen a vídeo barato y estable.' },
+  { top:1, id:'k45',  maxDur:45, n:'Kling 4.5 Preview', p:'fal · WaveSpeed · Wiro', refs:1, tarifa:'fal: $0.049/s (borrador 480p) · $0.197/s (1080p)', info:'Nuevo (preview): hasta 45 s de una tacada, audio estéreo y primer/último fotograma. Primero un borrador barato en 480p.' },
+  { top:1, id:'hwan', maxDur:45, n:'HappyWan (Wan 4.0)', p:'fal · WaveSpeed · Wiro', refs:50, tarifa:'fal: $0.05–0.20/s', info:'De Alibaba: hasta 45 s con audio, primer/último fotograma y hasta 70 referencias (50 imágenes, 10 vídeos, 10 audios).' },
+  { id:'hwanp', maxDur:45, n:'HappyWan Prime', p:'WaveSpeed · Wiro', refs:50, tarifa:'WaveSpeed: $0.07/s', info:'La versión top de HappyWan: más calidad y fidelidad.' },
+  { id:'muse2', maxDur:30, n:'Muse Video 2', p:'fal · WaveSpeed', refs:20, tarifa:'fal: $0.08/s', info:'De Meta: 4 a 30 s en 720p con voz y sonido, hasta 20 imágenes de referencia. No admite personas famosas ni personajes de estudio.' },
   { id:'wan30', maxDur:30,  n:'Wan 3.0', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.05–0.20/s', info:'Hasta 30 s, audio nativo, primer/último fotograma y hasta 10 referencias (imagen, vídeo y audio).' },
   { id:'wan30p', maxDur:30, n:'Wan 3.0 Prime', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.068–0.28/s', info:'La versión top de Wan 3.0: más calidad y fidelidad. Hasta 30 s con audio.' },
   { id:'wan27',  n:'Wan 2.7', p:'Higgsfield · fal · WaveSpeed · Wiro · Pollo', refs:2, tarifa:'fal: $0.10–0.15/s', info:'Imagen a vídeo con primer y último fotograma, hasta 15 s.' },
@@ -3861,7 +3869,7 @@ const ADAPTERS = {
       return 'La clave funciona.';
     },
     async catalog() { const M = await manifest('fal'); return M ? M.models.map(x => Object.assign({ provider: 'fal' }, x)) : []; }, // lista comprobada a mano (catalog/fal.v1.json); además puedes añadir cualquiera por su id
-    async detail(c, m) { return { params: [{ id: 'prompt', type: 'textarea', label: 'Prompt', req: true }], price: { st: 'unk', note: 'mira el precio en la ficha del modelo en fal' } }; },
+    async detail(c, m) { return { params: [{ id: 'prompt', type: 'textarea', label: 'Prompt', req: true }].concat(Array.isArray(m.fields) ? m.fields : []), price: { st: 'unk', note: m.desc || 'mira el precio en la ficha del modelo en fal' } }; },
     async upload(c, blob) {
       const r = await pfetch('https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', { method: 'POST', headers: { Authorization: 'Key ' + c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ content_type: blob.type || 'application/octet-stream', file_name: 'ref.' + extOf(blob.type) }) });
       const d = await jread(r); if (!r.ok || !d || !okUrl(d.upload_url) || !okUrl(d.file_url)) throw gErr(classify(httpCode(r.status), msgOf(d)), msgOf(d) || 'HTTP ' + r.status);
