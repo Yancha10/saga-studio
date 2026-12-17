@@ -290,6 +290,8 @@ body.coldrag *{cursor:col-resize!important}
 /* creaciones: sub column */
 .cre{display:grid;grid-template-columns:220px 1fr;min-height:100%}
 .folders{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.cacts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:8px 0 4px}.cact{display:grid!important;justify-items:center;align-content:start;grid-template-columns:1fr;gap:4px;height:auto!important;line-height:1.2;text-align:center;min-width:68px;padding:6px 4px;border-radius:12px;font-size:11px;color:var(--mut,#9a9a9a);background:transparent;border:0;cursor:pointer}.cact svg{width:34px;height:34px;padding:8px;border-radius:999px;border:1px solid var(--line);box-sizing:border-box}.cact:hover{color:inherit}.cact:hover svg{border-color:#ec4899;color:#f9a8d4}.cact:first-child svg{background:linear-gradient(135deg,#f472b6,#a855f7);color:#fff;border:0}
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;padding-bottom:60px}.appcard{text-align:left;display:flex;flex-direction:column;gap:4px;padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:inherit;transition:.2s}.appcard:hover{border-color:#ec4899;transform:translateY(-2px)}.appcard .appic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(244,114,182,.18),rgba(168,85,247,.18));color:#f9a8d4;margin-bottom:8px}.appcard b{font-size:15px}.appcard small{color:#f9a8d4;font-size:12px}.appcard p{margin:4px 0 0;font-size:12.5px;color:var(--mut,#9a9a9a);line-height:1.45}.appcard i{font-style:normal;font-size:11px;color:var(--mut,#9a9a9a);margin-top:8px}
 .projbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut,#9a9a9a);margin-bottom:4px}.projbar>span{display:flex;align-items:center;gap:6px}.projbtn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;background:transparent;color:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.projmini{justify-content:center;margin:0 auto 8px;width:fit-content;background:var(--bg);border-radius:999px;padding:3px 4px 3px 12px;position:relative;z-index:2;box-shadow:0 0 0 6px var(--bg)}.projbtn.on{border-color:#ec4899;color:#f9a8d4}
 .fold-it{height:34px;border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 10px;font-size:12px;justify-content:space-between;transition:.2s}
 .fold-it:hover{background:var(--panel)}
@@ -1379,6 +1381,7 @@ function pickLocal(accept = 'image/*', multiple = false) {
 const LIBS = {
   vestidor:   { t:'Vestidor',    one:'prenda',     g:'f', icon:'hanger', shape:'3/4',  cats:['De Vestir','Comfy','Sport','Nieve','Bañador'], base:'Vestidor virtual' },
   expresiones:{ t:'Expresiones', one:'expresión',  g:'f', icon:'face',   shape:'16/9', cats:['Alegría & Variantes Positivas','Expresiones Sociales & de Personalidad','Expresiones Neutras & Cognitivas','Gestos & Reacciones','Expresiones de Intensidad / Estado Físico','Miedo & sorpresa','Enojo & variantes','Tristeza & variantes','Asco & Rechazo'], base:'Expresiones faciales' },
+  maquillaje: { t:'Maquillaje',  one:'maquillaje', g:'m', icon:'face',   shape:'3/4',  cats:['Natural','Glam','Noche','Editorial','Artístico'], base:'Maquillaje' },
   peinados:   { t:'Peinados',    one:'peinado',    g:'m', icon:'hair',   shape:'16/9', cats:['Trenzas','Moños/Recogidos','Coletas','Ondas/Rizos','Liso','Corto'], base:'Hair styles' },
   efectos:    { t:'Efectos',     one:'efecto',     g:'m', icon:'camera', shape:'16/9', cats:['Cámara y captura', 'Color', 'Digital', 'Luz', 'Movimiento', 'Óptica y encuadre', 'Procesos y película'], base:'Estilos fotográficos', convert:true },
   looks:      { t:'Movie looks', one:'movie look', g:'m', icon:'look',   shape:'16/9', cats:[], base:'Movie looks', convert:true },
@@ -1389,10 +1392,26 @@ const LIBS = {
   poses:      { t:'Poses',       one:'pose',       g:'f', icon:'pose',   shape:'3/4',  cats:['De pie','Sentada','Tumbada','En movimiento','Retrato y manos','Selfie y redes'], base:'Poses' },
   lugares:    { t:'Lugares',     one:'lugar',      g:'m', icon:'pin',    shape:'16/9', cats:['Míos','Interior','Exterior'], base:'Lugares' },
 };
-const MORE_ORDER = ['vestidor','expresiones','peinados','-','efectos','looks','cartoon','-','lugares','poses','-','encuadres','camara','luz'];
-const TILE_LIB = { prenda:'vestidor', peinado:'peinados', expresion:'expresiones', efecto:'efectos', look:'looks', cartoon:'cartoon', lugar:'lugares', pose:'poses', encuadre:'encuadres', mov:'camara', luz:'luz' };
-const TILE_LBL = { prenda:'Prenda', peinado:'Peinado', expresion:'Expresión', efecto:'Efecto', look:'Movie look', cartoon:'Cartoon', lugar:'Lugar', pose:'Pose', encuadre:'Encuadre', mov:'Movimiento', luz:'Luz' };
-const TILE_ICON = { prenda:'hanger', peinado:'hair', expresion:'face', efecto:'camera', look:'look', cartoon:'toon', lugar:'pin', pose:'pose', encuadre:'frame', mov:'move', luz:'sun' };
+const MAKEUP_SEED = [
+  ['mk-no-makeup','Sin maquillaje (piel real)','Natural','bare skin with no visible makeup, natural skin texture with visible pores, light natural brows'],
+  ['mk-clean-girl','Clean girl','Natural','clean-girl makeup: dewy glowing skin, brushed-up brows, soft peach blush, glossy nude lips'],
+  ['mk-soft-glam','Soft glam','Glam','soft glam makeup: warm brown blended eyeshadow, fluffy lashes, sculpted cheekbones, satin nude-pink lips'],
+  ['mk-bronze','Bronceado de verano','Natural','sun-kissed bronzed makeup: warm bronzer, freckles, golden highlighter, tinted lip balm'],
+  ['mk-red-lip','Labio rojo clásico','Glam','classic red lip makeup: matte true-red lipstick, thin black winged eyeliner, flawless matte skin'],
+  ['mk-smokey','Ahumado de noche','Noche','dark smokey eye makeup in charcoal and black, smudged lower lashline, nude lips, sculpted skin'],
+  ['mk-glitter','Brillos de fiesta','Noche','party makeup with silver glitter on the eyelids, glossy lips, luminous highlighter'],
+  ['mk-graphic','Eyeliner gráfico','Editorial','editorial graphic eyeliner: sharp floating black line on the crease, bare skin, nude lips'],
+  ['mk-latte','Latte makeup','Glam','latte makeup: monochrome coffee-brown tones on eyes, cheeks and lips, bronzed skin'],
+  ['mk-douyin','Douyin','Editorial','douyin-style makeup: rosy blush across the nose, aegyo-sal highlight, glossy gradient lips, doll lashes'],
+  ['mk-goth','Gótico','Artístico','goth makeup: pale skin, black lipstick, heavy black eyeliner and dark shadow'],
+  ['mk-y2k','Y2K','Artístico','Y2K makeup: frosted icy-blue eyeshadow, shimmering lip gloss, thin brows, rhinestones near the eyes'],
+  ['mk-blush','Sonrojo coreano','Natural','Korean glass-skin makeup: luminous skin, straight soft brows, pink blush high on the cheeks, gradient lips'],
+  ['mk-sweat','Después del gym','Natural','post-workout look: flushed cheeks, light natural sweat sheen on the skin, no makeup'],
+];
+const MORE_ORDER = ['vestidor','expresiones','peinados','maquillaje','-','efectos','looks','cartoon','-','lugares','poses','-','encuadres','camara','luz'];
+const TILE_LIB = { maquillaje:'maquillaje', prenda:'vestidor', peinado:'peinados', expresion:'expresiones', efecto:'efectos', look:'looks', cartoon:'cartoon', lugar:'lugares', pose:'poses', encuadre:'encuadres', mov:'camara', luz:'luz' };
+const TILE_LBL = { maquillaje:'Maquillaje', prenda:'Prenda', peinado:'Peinado', expresion:'Expresión', efecto:'Efecto', look:'Movie look', cartoon:'Cartoon', lugar:'Lugar', pose:'Pose', encuadre:'Encuadre', mov:'Movimiento', luz:'Luz' };
+const TILE_ICON = { maquillaje:'face', prenda:'hanger', peinado:'hair', expresion:'face', efecto:'camera', look:'look', cartoon:'toon', lugar:'pin', pose:'pose', encuadre:'frame', mov:'move', luz:'sun' };
 
 /* ---------- modelos (lista y para qué sirve cada uno) ---------- */
 const IMG_MODELS = [
@@ -1567,7 +1586,7 @@ const defaultState = () => {
     chars: [saga], active: saga.id,
     libs: Object.fromEntries(Object.keys(LIBS).map(k => [k, []])),
     fototeca: [], filmoteca: [], creaciones: [], folders: [], audios: [], trash: [], feedback: [],
-    picked: {}, filter: {}, q: '', sel: { prenda: '', peinado: '', expresion: '', efecto: '', look: '', cartoon: '', lugar: '', color: '' },
+    picked: {}, filter: {}, q: '', sel: { maquillaje: '', prenda: '', peinado: '', expresion: '', efecto: '', look: '', cartoon: '', lugar: '', color: '' },
     receta: '', copyRef: '', copyMode: 'misma', refs: [], compsOff: {},
     img: { model: 'seedream', quality: '1.5k', ratio: '3:4', count: 1, prompt: '', idea: '' },
     vid: { que: 'crear', model: 'sd20', motor: 'mc-sd20', metodo: 'normal', quality: '480p', dur: 5, ratio: 'auto', audio: true, cam: 'mano', style: 'natural', accion: '', extra: '', useSheet: true, motionRef: '', startRef: '', endRef: '', imgRef: '', prompt: '' },
@@ -1633,6 +1652,7 @@ function seedCatalog(s) {
   if (!(s.peinImgV >= 2)) { for (const p of s.libs.peinados || []) { if (p.img === 'img/peinados/rizos-definidos.jpg') p.img = ''; else if (!p.img && ['fade-alto-con-tupe','coleta-envuelta','coleta-trenzada','trenza-pull-through'].includes(p.id)) p.img = 'img/peinados/' + p.id + '.jpg'; } s.peinImgV = 2; } // corrección de fotos de peinados
   if (!(s.peinImgV >= 3)) { for (const p of s.libs.peinados || []) if (!p.img && ['rizos-definidos','rizos-afro-twist-out','melena-lisa-con-puntas-onduladas'].includes(p.id)) p.img = 'img/peinados/' + p.id + '.jpg'; s.peinImgV = 3; }
   if (!s.efxV) { const EI = new Map((CAT.efectos || []).map(e => [e.id, e])); for (const p of s.libs.efectos || []) { const e = EI.get(p.id); if (!e) continue; if (p.cat0) { p.desc = e.desc; p.cat = e.cat; } if (!p.img) p.img = 'img/efectos/' + p.id + '.jpg'; } s.efxV = 1; } // fotos y prompts en inglés de Efectos
+  if (!s.makeupV) { const have = new Set((s.libs.maquillaje || []).map(x => x.id)); for (const [id, name, cat, desc] of MAKEUP_SEED) if (!have.has(id)) s.libs.maquillaje.push({ id, name, cat, tags: [cat], desc, img: '', cat0: 1 }); s.makeupV = 1; }
   if (!s.posesV) { const have = new Set(s.libs.poses.map(x => x.id)); for (const it of CAT.poses || []) if (!have.has(it.id)) s.libs.poses.push({ id: it.id, name: it.name, cat: it.cat, tags: it.tags || [], desc: it.desc, img: '', cat0: 1 }); s.posesV = 1; }
 }
 /* arranque: si lo guardado está dañado no se pisa; la app entra en modo recuperación y no guarda nada hasta que decidas */
@@ -1733,6 +1753,7 @@ function compsActive(c, scene = '') {
 }
 function selItem(key) { if (key === 'prenda' && S.nsfw) return null; return libItem(TILE_LIB[key], S.sel[key]); }
 function selDesc(key) { const it = selItem(key); return it ? (it.desc || it.name) : ''; }
+function origRefs() { return S.refs.map((r, i) => ({ tag: '@IMG' + (i + 1), what: 'referencia', ref: r })); }
 function refList() { // @IMG1 ficha · @IMG2 copia · resto
   const c = char(); const L = [];
   L.push({ tag: '@IMG1', what: `ficha de ${c.name}`, ref: c.sheet.main });
@@ -1746,12 +1767,14 @@ function refList() { // @IMG1 ficha · @IMG2 copia · resto
 function buildImgPrompt() {
   const c = char(); const vm = viaModel('img'); const m = vm ? (vm.prof === 'flux' ? 'flux' : '') : S.img.model; const B = []; const R = refList(); const tagOf = w => (R.find(r => r.what.startsWith(w)) || {}).tag;
   if (c.promptBase) B.push(c.promptBase.trim());
+  if (c.rasgos && c.rasgos.trim()) B.push(`⟦RASGOS FIJOS: ${c.rasgos.trim().replace(/\.+$/, '')}.⟧`);
   const comps = compsActive(c).map(x => x.desc || x.name);
   B.push(`⟦PERSONAJE: Create one new photograph (a single photo, never a collage or a character sheet) of the woman of @IMG1 (her character sheet: her face and her full body): same face, ${en(c.eyes) || 'same'} eyes, ${en(c.hair) || 'same'} hair${c.hairstyle && !S.sel.peinado ? ', ' + en(c.hairstyle) : ''}${comps.length ? ', ' + comps.join(', ') : ''}.⟧`);
   const pr = selItem('prenda');
   if (pr) B.push(`⟦PRENDA: she wears ${pr.desc || 'exactly the outfit of ' + (tagOf('prenda') || 'the garment reference')}${S.sel.color ? ', recolored in ' + en(S.sel.color) : ''}${tagOf('prenda') ? ' (garment reference ' + tagOf('prenda') + ')' : ''}.⟧`);
   else if (S.nsfw) B.push(`⟦CUERPO: ${tagOf('cuerpo') ? tagOf('cuerpo') + ' and ' : ''}@IMG1 are ONLY a reference for her body shape and proportions; copy nothing else from them.⟧`);
   else if (!S.copyRef) B.push(`⟦PRENDA: the underwear in @IMG1 is ONLY a body reference: she wears a simple black tank top and black leggings.⟧`);
+  const mk = selItem('maquillaje'); if (mk) B.push(`⟦MAQUILLAJE: ${mk.desc || mk.name}.⟧`);
   const pe = selItem('peinado'); if (pe) B.push(`⟦PEINADO: hairstyle: ${pe.desc || pe.name}${tagOf('peinado') ? ' (as in ' + tagOf('peinado') + ')' : ''}.⟧`);
   const enc = selItem('encuadre'); if (enc) B.push(`⟦ENCUADRE: ${String(enc.desc || enc.name).replace(/^Framing:\s*/, '')}⟧`);
   const lz = selItem('luz'); if (lz) B.push(`⟦LUZ: ${String(lz.desc || lz.name).replace(/^Lighting:\s*/, '')}⟧`);
@@ -1778,8 +1801,10 @@ function buildVidPrompt() {
   const tA = 'la imagen inicial';
   if (v.startRef) L.push(`INICIO: el vídeo arranca exactamente desde ${tA}${v.endRef ? ' y termina exactamente en la imagen final' : ''}.`);
   if (v.useSheet) L.push(`PERSONAJE: ${vidCharLine(c)}`);
+  if (c.rasgos && c.rasgos.trim()) L.push(`RASGOS FIJOS (siempre visibles): ${c.rasgos.trim().replace(/\.+$/, '')}.`);
   const pr = selItem('prenda'); L.push(pr ? `VESTUARIO: ${pr.desc || 'exactamente la ropa de la referencia de la prenda'}${S.sel.color ? ', en ' + S.sel.color : ''}.` : v.startRef ? `VESTUARIO: la misma ropa que lleva en ${tA}.` : 'VESTUARIO: ropa casual sencilla.');
   const pe = selItem('peinado'); if (pe) L.push(`PEINADO: ${pe.desc || pe.name}.`);
+  const mk = selItem('maquillaje'); if (mk) L.push(`MAQUILLAJE: ${mk.desc || mk.name}.`);
   const po = selItem('pose'); if (po) L.push(`POSE INICIAL: ${String(po.desc || po.name).replace(/^Pose:\s*/, '')}`);
   const lu = selItem('lugar'); L.push(`LUGAR: ${lu ? (lu.desc || lu.name) : v.startRef ? 'el mismo sitio de la imagen inicial' : 'un salón acogedor con plantas y luz natural de ventana'}.`);
   const st = VSTYLES.find(s => s[0] === v.style); if (st) L.push('ESTILO: ' + st[2]);
@@ -1864,6 +1889,7 @@ const NAV = [
   { sep:true },
   { id:'biblio', t:'Fototeca', icon:'photos' },
   { id:'videoteca', t:'Filmoteca', icon:'film' },
+  { id:'apps', t:'Apps', icon:'spark' },
   { sep:true },
   { group:'lib' },
 ];
@@ -1972,7 +1998,7 @@ R.perfil = () => {
     </div>
     <div class="chips">${c.chips.map((t, i) => `<span class="tag">${esc(t)}<span class="x" data-delchip="${i}">✕</span></span>`).join('')}<button class="tag" data-a="addChip">＋</button></div>
   </div></details>
-  ${[['Misión','mision','Para qué existe y qué quiere conseguir'],['Personalidad','personality','Cómo es, qué le mueve, cómo reacciona…'],['Voz y cadencia','voice','Tono, ritmo, muletillas, idioma… (se usa en Audio)'],['Contenido','contenido','De qué habla y qué formatos hace'],['Redes','redes','Instagram, TikTok, YouTube, email…'],['Prompt base','promptBase','Texto en inglés que se antepone a todos sus prompts']].map(([t, k, ph]) => `<details class="fold"><summary class="lbl">${t}${c[k] ? ' <i class="pdot"></i>' : ''}</summary><div><textarea data-f="${k}" placeholder="${ph}">${esc(c[k])}</textarea></div></details>`).join('')}`;
+  ${[['Misión','mision','Para qué existe y qué quiere conseguir'],['Personalidad','personality','Cómo es, qué le mueve, cómo reacciona…'],['Voz y cadencia','voice','Tono, ritmo, muletillas, idioma… (se usa en Audio)'],['Contenido','contenido','De qué habla y qué formatos hace'],['Redes','redes','Instagram, TikTok, YouTube, email…'],['Rasgos fijos','rasgos','En inglés, rasgos que entran solos en todos sus prompts de imagen y vídeo. Ej.: small mole under her left eye, freckles on her nose'],['Prompt base','promptBase','Texto en inglés que se antepone a todos sus prompts']].map(([t, k, ph]) => `<details class="fold"><summary class="lbl">${t}${c[k] ? ' <i class="pdot"></i>' : ''}</summary><div><textarea data-f="${k}" placeholder="${ph}">${esc(c[k])}</textarea></div></details>`).join('')}`;
 
   const tabs = [['ficha','Mi ficha 360','card'],['comps','Complementos','glasses'],['lugares','Lugares','pin'],['voz','Voz','wave'],['mascotas','Mascotas','paw',1]];
   let body = '';
@@ -2097,18 +2123,27 @@ function applyReceta(r) {
   S.img.prompt = ''; save(); render();
 }
 R.crear = () => {
-  const c = char(); const pro = S.imgMode === 'pro';
+  const c = char(); const pro = S.imgMode === 'pro'; const orig = S.imgMode === 'orig';
   const model = IMG_MODELS.find(m => m.id === S.img.model) || IMG_MODELS[0];
   if (!S.img.prompt) S.img.prompt = buildImgPrompt();
   const R_ = refList();
   const compsAll = c.comps.filter(x => x.group !== 'nunca');
   const side = `
-    <div style="display:flex;justify-content:center">${seg('imgMode', [['facil','Fácil'],['pro','Pro']], S.imgMode)}</div>
-    ${charRow()}
+    <div style="display:flex;justify-content:center">${seg('imgMode', [['facil','Fácil'],['pro','Pro'],['orig','Original']], S.imgMode)}</div>
+    ${orig ? `
+      <div class="stack"><span class="lbl">Fotos de referencia · ${S.refs.length} de ${model.refs}</span><div class="refs">
+        ${S.refs.map((r, i) => `<div class="ref" title="referencia"><div><img src="${src(r)}"></div>@IMG${i + 1} <a class="lnk" data-delref="${i}">✕</a></div>`).join('')}
+        <button class="ref" data-a="addRef"><div>＋</div>añadir</button></div>
+        <a class="lnk" data-a="refSheet">＋ Añadir la ficha de ${esc(shortName(c))}</a></div>
+      <div class="stack"><span class="lbl">Prompt</span><textarea class="prompt" data-imgraw spellcheck="false" placeholder="Escribe el prompt tal cual quieres que se mande. Cita tus referencias con @IMG1, @IMG2…" style="min-height:150px">${esc(S.img.raw || '')}</textarea>
+        <p class="note">Modo Original: no se añade nada (ni ficha, ni complementos, ni rasgos). Se manda exactamente lo que escribes con estas referencias.</p></div>
+      <div class="stack"><span class="lbl">Resolución</span><div class="seg2">${ires().map(q => `<button class="${S.img.quality === q ? 'on' : ''}" data-imgq="${q}"><b>${q.toUpperCase()}</b><small>${IRES_T[q] || ''}${model.usd ? ' · ' + money(imgUsd(model, q)) : ''}</small></button>`).join('')}</div></div>
+      <div class="stack"><span class="lbl">Formato</span><div class="ratios">${['3:4','1:1','4:3','9:16','16:9','2:3','3:2'].map(r => { const [w, h] = r.split(':').map(Number); const k = 16 / Math.max(w, h); return `<button class="ratio ${S.img.ratio === r ? 'on' : ''}" data-ratio="${r}"><i style="width:${w * k}px;height:${h * k}px"></i>${r}</button>`; }).join('')}</div></div>
+    ` : `${charRow()}
     <div class="tiles">${['prenda','peinado','expresion','efecto','look','cartoon'].map(k => tile(k)).join('')}</div>
     <div class="mrow2"><details class="bar2"><summary><span class="lbl">Complementos</span><span class="row" style="gap:4px">${compsActive(c).slice(0, 5).map(x => `<i class="cdot">${x.img ? `<img src="${src(x.img)}">` : esc(x.name[0])}</i>`).join('')}<span class="mut">${compsActive(c).length} de ${compsAll.length} ▾</span></span></summary>
       <div class="chips" style="padding:10px 0 4px">${compsAll.map(x => { const on = compsActive(c).includes(x); return `<button class="chip ${on ? 'on' : ''}" data-compt="${x.id}|${x.group}">${esc(x.name)} <i>${x.group === 'siempre' ? 'siempre' : 'escena'}</i></button>`; }).join('') || '<span class="note">Sin complementos. Añádelos en Perfil.</span>'}</div></details>
-    ${tile('lugar').replace('class="tile', 'class="tile wide')}${tile('pose').replace('class="tile', 'class="tile wide')}${tile('encuadre').replace('class="tile', 'class="tile wide')}${tile('luz').replace('class="tile', 'class="tile wide')}</div>
+    ${tile('maquillaje').replace('class="tile', 'class="tile wide')}${tile('lugar').replace('class="tile', 'class="tile wide')}${tile('pose').replace('class="tile', 'class="tile wide')}${tile('encuadre').replace('class="tile', 'class="tile wide')}${tile('luz').replace('class="tile', 'class="tile wide')}</div>
     <div class="dz" data-a="copyRef" data-drop="copyRef"><span class="ic">${S.copyRef ? `<img src="${src(S.copyRef)}">` : ic('down', 'width="18" height="18"')}</span>
       <div><b>${S.copyRef ? 'Imagen a recrear' : 'Copia cualquier imagen'}</b><p>${S.copyRef ? 'Suelta otra imagen encima para cambiarla.' : 'Arrástrala aquí o haz clic para subirla.'}</p>
       ${S.copyRef ? '<a data-a="clearCopy">Quitar</a>' : '<a data-go="biblio">Recrea de la Fototeca →</a>'}</div></div>
@@ -2125,19 +2160,20 @@ R.crear = () => {
       <div class="stack"><div class="between"><span class="lbl">Prompt</span><a class="lnk" data-a="rebuildPrompt">↺ rehacer</a></div>
         <div class="promptwrap"><div class="hl" aria-hidden="true">${hlPrompt(S.img.prompt)}</div><textarea class="prompt" data-imgprompt spellcheck="false">${esc(S.img.prompt)}</textarea></div>
         <p class="note">Se manda tal cual. Cada bloque ⟦…⟧ es algo elegido arriba: muévelo, retócalo o bórralo. Las <b>@IMG</b> son tus referencias.</p></div>
-    ` : ''}
-    <div class="mrow3">${pro ? '' : `<button class="bar" data-a="toPro"><span class="lbl">Ajustes</span><span class="mut">${model.n} · ${S.img.quality} · ${S.img.ratio} ▸</span></button>`}
+    ` : ''}`}
+    <div class="mrow3">${pro || orig ? '' : `<button class="bar" data-a="toPro"><span class="lbl">Ajustes</span><span class="mut">${model.n} · ${S.img.quality} · ${S.img.ratio} ▸</span></button>`}
     <div class="between mcnt"><span class="lbl">Imágenes</span><div class="row" style="gap:10px"><div class="stepper"><button data-a="cnt-">−</button><b>${S.img.count}</b><button data-a="cnt+">＋</button></div></div></div>
     ${nsfwRow('Solo Seedream 5.0 Pro · sin vestidor')}</div>
     ${platformRow('img')}
     <div class="sticky-gen">${projLine()}${viaModel('img') ? `<button class="btn acc big" data-a="genImg">Generar con ${esc(PNAME[viaModel('img').provider])}</button>
     <p class="note" style="text-align:center;margin-top:8px">${esc(viaModel('img').name)} · se cobra en tu cuenta del servicio. Lo verás en Creaciones al terminar.</p>` : `<button class="btn acc big" data-a="genImg">${S.nsfw ? '🔥 ' : ''}Generar · ${model.usd ? money(imgUsd(model, S.img.quality) * S.img.count) : S.img.count}</button>
     <p class="note" style="text-align:center;margin-top:8px">Copia el prompt y sus referencias, genera en ${esc(model.n)} e importa aquí el resultado.</p>`}</div>`;
-  const items = S.creaciones.filter(x => x.kind === 'img' && !x.trash && x.char === c.id);
+  const items = S.creaciones.filter(x => x.kind === 'img' && !x.trash && !x.hidden && x.char === c.id);
   const last = items[0];
   const rec = `<div class="recetas"><button class="rec ${!S.receta ? 'on' : ''}" data-receta=""><span class="ri">✦</span><b>Tu creación</b><small>combina lo que añadas</small></button>${RECETAS.map(r => `<button class="rec ${S.receta === r.id ? 'on' : ''}" data-receta="${r.id}"><span class="ri ini">${esc(r.name.split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0].toUpperCase()).join(''))}</span><b>${esc(r.name)}</b><small>receta</small></button>`).join('')}</div>`;
   const stage = `
     <div class="preview ${last || src(c.sheet.main) ? '' : 'slim'}"><div class="crosshair"></div>${last ? `<div class="pv"><img src="${src(last.media)}"></div>` : src(c.sheet.main) ? `<div class="pv"><img src="${src(c.sheet.main)}"></div>` : `<div class="hero0"><span class="hav">${avatarOf(c)}</span><div><b>${esc(c.name)}</b><p>Sube su ficha principal y aquí verás cada creación nada más importarla.</p><button class="btn sm" data-go="perfil">Ir a su ficha 360 →</button></div></div>`}</div>
+    ${last ? `<p class="note" style="text-align:center;margin:6px 0 0">Hecha con <b>${esc(last.model || '—')}</b> · ${esc(last.date || '')}</p>${creActs(last)}` : ''}
     ${rec}
     ${galleryHead(`Crear imagen · Mis creaciones · ${items.length}`, [['Todos', null], ['Favoritas', items.filter(x => x.fav).length]], 'crear')}
     ${creGrid(items.filter(x => (S.filter.crear !== 'Favoritas' || x.fav) && matchQ(x.prompt, x.model)), 'Aún no hay imágenes', 'Prepara el prompt a la izquierda, genera fuera y arrastra aquí el resultado.')}`;
@@ -2194,15 +2230,16 @@ R.video = () => {
       ${nsfwRow(vm.nsfw ? 'Solo con Seedance 2.0 y 2.5' : 'Elige Seedance para usarlo')}
       <div class="sticky-gen">${projLine()}<button class="btn acc big" data-a="genVid">${viaModel('vid') ? 'Generar con ' + esc(PNAME[viaModel('vid').provider]) : (S.nsfw && vm.nsfw ? '🔥 ' : '') + 'Generar vídeo'}</button></div>`;
   }
-  const items = S.creaciones.filter(x => x.kind === 'vid' && !x.trash);
-  const imgs = S.creaciones.filter(x => x.kind === 'img' && !x.trash);
+  const items = S.creaciones.filter(x => x.kind === 'vid' && !x.trash && !x.hidden);
+  const imgs = S.creaciones.filter(x => x.kind === 'img' && !x.trash && !x.hidden);
   const last = items[0]; const film = S.filmoteca.slice(0, 12);
   const vf = S.filter.video || 'Vídeos';
   const stage = `
     <div class="preview black ${last ? '' : 'slim'}">${last ? `<div class="pv" style="aspect-ratio:9/16"><video src="${src(last.media)}" controls loop></video></div>` : `<div class="hero0"><span class="hav">${ic('video', 'width="22" height="22"')}</span><div><b>Tu último vídeo saldrá aquí</b><p>Anima una imagen tuya o recrea uno de la Filmoteca.</p></div></div>`}</div>
+    ${last ? creActs(last) : ''}
     ${galleryHead(`Vídeo · ${items.length}`, [['Vídeos', items.length], ['Imágenes', imgs.length]], 'video')}
     ${vf === 'Imágenes' ? (imgs.length ? `<div class="grid ${S.size}">${imgs.map(x => `<div class="it" data-animate="${x.id}"><img src="${src(x.media)}"><div class="ov"><span></span><span class="btn">🎬 Animar</span></div></div>`).join('')}</div>` : empty('Sin imágenes todavía', 'Las imágenes de Crear imagen salen aquí para animarlas.'))
-      : items.length ? creGrid(items) : `
+      : items.length ? creGrid(items) + (film.length ? `<div class="ghead"><span class="lbl">Inspírate · vídeos de la Filmoteca</span></div><div class="grid S">${film.map(f => `<div class="it" data-recreate="${f.id}"><video src="${vsrc(f.media)}" muted playsinline preload="metadata"></video><span class="play">▶</span><div class="ov"><span></span><span class="btn">＋ Recrear</span></div></div>`).join('')}</div>` : '') : `
       ${empty('Aquí aparecerán tus vídeos', 'Elige una imagen arriba («Imágenes») y anímala, o recrea uno de la Filmoteca.', '<button class="btn" data-a="importResult" data-kind="vid">⇩ Importar vídeo</button>')}
       ${film.length ? `<div class="ghead"><span class="lbl">Empieza por aquí · vídeos de la Filmoteca</span></div><div class="grid S">${film.map(f => `<div class="it" data-recreate="${f.id}"><video src="${vsrc(f.media)}" muted playsinline preload="metadata"></video><span class="play">▶</span><div class="ov"><span></span><span class="btn">＋ Recrear</span></div></div>`).join('')}</div>
       <div style="text-align:center;padding-bottom:60px"><button class="btn" data-go="videoteca">Ver toda la Filmoteca →</button></div>` : ''}`}`;
@@ -2218,7 +2255,7 @@ R.audio = () => {
     <p class="note">${esc(mode[2])}</p></div>
     <div class="stack"><span class="lbl">Modelo</span><div class="opts">${M.map(x => `<button class="opt ${x[0] === m[0] ? 'on' : ''}" data-amodel="${x[0]}">${x[1]}<span>${x[2]}</span></button>`).join('')}</div></div>
     ${a.modo === 'voz' || a.modo === 'ambiente' ? `<div class="stack"><span class="lbl">${a.modo === 'voz' ? 'Lo que dice' : 'Lo que dice (opcional)'}</span><textarea data-af="texto" placeholder="Hola, soy ${esc(shortName(c))}… Escribe aquí lo que quieres que diga.">${esc(a.texto)}</textarea>
-      <div class="chips">${['[ríe]','[pausa]','[susurra]','[emocionada]','[suspira]'].map(t => `<button class="chip" data-atag="${t}">${t}</button>`).join('')}</div></div>
+      <div class="chips">${[['😊 Alegre','[alegre]'],['🤩 Con ilusión','[emocionada]'],['🤫 Susurrando','[susurra]'],['😂 Se ríe','[ríe]'],['😢 Triste','[triste]'],['⏸ Pausa','[pausa]'],['😮‍💨 Suspira','[suspira]'],['😲 Sorprendida','[sorprendida]'],['😠 Enfadada','[enfadada]'],['🙄 Sarcástica','[sarcástica]']].map(([t, g]) => `<button class="chip" data-atag="${g}">${t}</button>`).join('')}</div><p class="note">Las etiquetas entre corchetes marcan la emoción de lo que viene detrás (ElevenLabs v3 las entiende).</p></div>
       <div class="stack"><span class="lbl">Cómo lo dice</span><input data-af="dir" placeholder="Alegre y cercana, un poco rápida, como contándoselo a una amiga" value="${esc(a.dir)}"></div>` : ''}
     ${a.modo === 'ambiente' || a.modo === 'efecto' ? `<div class="stack"><span class="lbl">${a.modo === 'efecto' ? 'El sonido' : 'Cómo suena la escena'}</span><textarea data-af="escena" placeholder="${a.modo === 'efecto' ? 'Lluvia fuerte sobre un tejado de chapa, con truenos lejanos' : 'Chica joven española, emocionada y riéndose, grabándose con el móvil en una calle con tráfico y gente hablando al fondo'}">${esc(a.escena)}</textarea></div>` : ''}
     ${a.modo === 'efecto' ? `<label class="row note"><input type="checkbox" data-acheck="ambienteFondo" ${a.ambienteFondo ? 'checked' : ''} style="width:auto"> Es un ambiente de fondo (no un golpe suelto)</label>` : ''}
@@ -2243,18 +2280,19 @@ function projSide(fid) {
     <button class="btn ${on ? 'acc' : ''} wide" data-a="projActivate">${on ? '● Activo: lo nuevo se guarda aquí' : 'Guardar aquí lo que genere'}</button>
     <div class="row"><button class="btn wide" data-a="projEdit">✎ Editar</button><button class="btn" data-a="projDel" title="Borrar proyecto">${ic('trash', 'width="15" height="15"')}</button></div>
     ${Au.length ? `<span class="lbl" style="margin-top:8px">Audios</span>${Au.map(a => `<div class="stack" style="gap:4px"><small class="note">${esc(String(a.texto || '').slice(0, 80))}</small><audio controls preload="none" src="${src(a.media)}" style="width:100%"></audio></div>`).join('')}` : ''}
-    <button class="btn" data-a="importResult">⇩ Importar resultado</button><button class="btn" data-a="selMode">☑ Añadir o quitar varias</button></div>`;
+    <button class="btn" data-a="dlAll">⬇ Descargar el proyecto (zip)</button><button class="btn" data-a="importResult">⇩ Importar resultado</button><button class="btn" data-a="selMode">☑ Añadir o quitar varias</button></div>`;
 }
 R.creaciones = () => {
   const all = S.creaciones; const f = S.creFolder;
   let items = f === 'trash' ? [] : all.filter(x => !x.trash && (f === 'all' || (f === 'fav' ? x.fav : x.folder === f)));
   const kf = S.filter.cre || 'Todos';
-  items = items.filter(x => (kf === 'Todos' || (kf === 'Imágenes' ? x.kind === 'img' : x.kind === 'vid')) && matchQ(x.prompt, x.model));
+  items = items.filter(x => (kf === 'Ocultas' ? x.hidden : !x.hidden && (kf === 'Todos' || (kf === 'Variaciones' ? !!x.parent : kf === 'Imágenes' ? x.kind === 'img' && !x.parent : x.kind === 'vid'))) && matchQ(x.prompt, x.model));
   const p = all.find(x => x.id === S.picked.cre);
   const side = p ? `
     <div class="between"><span class="lbl">Creación · ${esc((S.chars.find(c => c.id === p.char) || {}).name || '')}</span><span class="meta">${esc(p.date)}</span></div>
     <div class="detimg" data-a="openBig">${p.kind === 'vid' ? `<video src="${src(p.media)}" controls loop></video>` : `<img src="${src(p.media)}">`}</div>
     <div class="meta">${p.model ? `<b>${esc(p.model)}</b>` : ''}${p.cost ? `<span>${money(p.cost)}</span>` : ''}${p.folder ? `<span>▱ ${esc((S.folders.find(x => x.id === p.folder) || {}).name || '')}</span>` : ''}</div>
+    ${p.tag ? `<div class="meta"><span>✦ ${esc(p.tag)}</span>${p.parent ? '<span>de otra creación</span>' : ''}</div>` : ''}${creActs(p)}
     <div class="row"><button class="btn acc wide" data-a="openBig">⤢ Abrir en grande</button><a class="btn" title="Descargar" href="${src(p.media)}" download="saga-${p.id}">${ic('down', 'width="15" height="15"')}</a></div>
     <div class="row"><button class="btn wide" data-a="toFolder">Mover a proyecto</button><button class="btn" data-a="trashCre" title="A la papelera">${ic('trash', 'width="15" height="15"')}</button></div>
     ${p.kind === 'img' ? '<button class="btn wide" data-a="creToVideo">🎬 Animar en Vídeo</button><button class="btn wide" data-a="creAsRef">↺ Recrear (usar como imagen a copiar)</button>' : '<div class="row"><button class="btn wide" data-a="creToMotion">✦ Motion control</button><button class="btn wide" data-a="creToRefs">＋ Como referencia</button></div>'}
@@ -2271,7 +2309,7 @@ R.creaciones = () => {
       <div style="flex:1"></div>
       <button class="fold-it" data-a="papelera"><span>${ic('trash', 'width="13" height="13"')} Papelera</span><span class="n">${S.trash.length}</span></button>
     </div>
-    <div>${galleryHead(`Mis creaciones · ${items.length}`, [['Todos', null], ['Imágenes', all.filter(x => x.kind === 'img' && !x.trash).length], ['Vídeos', all.filter(x => x.kind === 'vid' && !x.trash).length]], 'cre', `<span class="storage" id="storage"></span><button class="btn sm ${S.selMode ? 'acc' : ''}" data-a="selMode">☑</button>`)}
+    <div>${galleryHead(`Mis creaciones · ${items.length}`, [['Todos', null], ['Imágenes', all.filter(x => x.kind === 'img' && !x.trash && !x.parent && !x.hidden).length], ['Variaciones', all.filter(x => x.parent && !x.trash && !x.hidden).length], ['Vídeos', all.filter(x => x.kind === 'vid' && !x.trash && !x.hidden).length], ['Ocultas', all.filter(x => x.hidden && !x.trash).length]], 'cre', `<span class="storage" id="storage"></span><button class="btn sm" data-a="dlAll" title="Descargar todo lo que ves en un zip">⬇ Todo</button><button class="btn sm ${S.selMode ? 'acc' : ''}" data-a="selMode">☑</button>`)}
       ${creGrid(items, 'Aún no hay creaciones', 'Lo que importes desde Imagen o Vídeo aparecerá aquí.')}</div></div>`;
   return { side, stage };
 };
@@ -2487,6 +2525,17 @@ function renderLib(lib) {
 /* ---------- secciones «pronto» ---------- */
 const soon = (t, d) => () => ({ side: `<div class="stack"><span class="lbl">${t}</span><p class="note">${d}</p><button class="btn" data-a="feedback">💬 Proponer una idea</button></div>`, stage: soonStage(t, d) });
 R.fx = soon('Efectos de vídeo', 'Plantillas de efectos para vídeo (zoom, explosión de color, transiciones…). Próximamente.');
+R.apps = () => {
+  const cards = [['stories', 'Historias', '1 foto → 5 historias', 'Misma persona, ropa y sitio en 5 momentos distintos.', '~' + money(TOOLS.vari.usd * 5)],
+    ['nologo', 'Eliminar logos', 'Quita marcas de agua', TOOLS.nologo.d, '~' + money(TOOLS.nologo.usd)],
+    ['depth', 'Mapa de profundidad', 'Para efectos 3D y de luz', TOOLS.depth.d, 'casi gratis'],
+    ['nobg', 'Quitar fondo', 'PNG transparente', TOOLS.nobg.d, 'casi gratis'],
+    ['up4k', 'Ampliar a 4K', 'Más resolución y detalle', TOOLS.up4k.d, '~' + money(TOOLS.up4k.usd)],
+    ['vari', 'Variaciones', 'Otra versión de una foto', TOOLS.vari.d, '~' + money(TOOLS.vari.usd)]];
+  const side = `<div class="stack"><span class="lbl">Apps</span><p class="note">Herramientas de un clic sobre tus imágenes. Se generan con tu API de fal y el resultado va a Creaciones (pestaña Variaciones) y al proyecto activo.</p>${provOk('fal') ? '<p class="note">✓ fal conectado</p>' : '<button class="btn acc" data-a="apis">Conectar fal en Mis APIs</button>'}${projLine()}</div>`;
+  const stage = `<div class="ghead"><span class="lbl">Apps · ${cards.length}</span></div><div class="appgrid">${cards.map(([k, t, s1, d, pr]) => `<button class="appcard" data-apptool="${k}"><span class="appic">${ic(k === 'stories' ? 'book' : (TOOLS[k] || {}).i || 'spark', 'width="26" height="26"')}</span><b>${esc(t)}</b><small>${esc(s1)}</small><p>${esc(d)}</p><i>${esc(pr)}</i></button>`).join('')}</div>`;
+  return { side, stage };
+};
 R.comunidad = soon('Comunidad', 'Un directorio de creadores para seguir, colaborar y recrear creaciones publicadas. Todavía no está disponible.');
 R.mensajes = soon('Mensajes', 'Bandeja de mensajes entre creadores. Llegará junto a la Comunidad.');
 
@@ -2690,7 +2739,7 @@ function iaMensaje() {
   if (F.iaTask === 'accion') return `${yo} Escribe la acción para un vídeo de ${S.vid.dur || 5} segundos en un único plano: qué hace segundo a segundo, gestos naturales, sin cortes ni cambios de cámara. Devuélveme solo el texto de la acción, en español, máximo 3 frases.${extra}\n\nContexto del prompt actual:\n${p}`;
   return (F.iaTxt.trim() || '¿Me ayudas con mi personaje?') + (p ? '\n\nContexto (prompt actual):\n' + p : '');
 }
-function donde() { return S.section.startsWith('lib:') ? LIBS[S.section.slice(4)].t : ({ perfil:'Perfil', creaciones:'Creaciones', crear:'Crear imagen', video:'Vídeo', audio:'Audio', biblio:'Fototeca', videoteca:'Filmoteca', fx:'Efectos', comunidad:'Comunidad', mensajes:'Mensajes' })[S.section] || S.section; }
+function donde() { return S.section.startsWith('lib:') ? LIBS[S.section.slice(4)].t : ({ perfil:'Perfil', creaciones:'Creaciones', crear:'Crear imagen', video:'Vídeo', audio:'Audio', biblio:'Fototeca', videoteca:'Filmoteca', apps:'Apps', fx:'Efectos', comunidad:'Comunidad', mensajes:'Mensajes' })[S.section] || S.section; }
 function contexto() { const c = char(); return [`sección ${donde()}`, `personaje ${c.name}`, S.section === 'crear' ? `modelo ${(IMG_MODELS.find(m => m.id === S.img.model) || {}).n} · ${S.img.quality} · ${S.img.ratio}` : '', S.section === 'video' ? `vídeo ${S.vid.que} · ${S.vid.model}` : '', `pantalla ${innerWidth}×${innerHeight}`].filter(Boolean).join(' · '); }
 function paintFb() {
   let w = $('#fbw'); if (!w) { w = document.createElement('div'); w.id = 'fbw'; document.body.appendChild(w); }
@@ -3121,7 +3170,7 @@ const A = {
   mobileMore(e) { if (Date.now() - (window.__menuClosedAt || 0) < 400 && window.__lastMenu === 'more') return; const r = rectOf(e); setTimeout(() => { window.__lastMenu = 'more'; $('#menu')?.classList.add('mgrid'); }, 0); menu(r.left - 170, r.top - 520, [
     { t:'Fototeca', icon:'photos', fn: () => go('biblio') }, { t:'Filmoteca', icon:'film', fn: () => go('videoteca') }, '-',
     ...MORE_ORDER.map(k => k === '-' ? '-' : ({ t: LIBS[k].t, icon: LIBS[k].icon, fn: () => go('lib:' + k) })), '-',
-    { t:'Audio', icon:'mic', fn: () => go('audio') }, { t:'Comunidad', icon:'people', badge:'PRONTO', fn: () => go('comunidad') }, { t:'Mensajes', icon:'chat', badge:'PRONTO', fn: () => go('mensajes') },
+    { t:'Audio', icon:'mic', fn: () => go('audio') }, { t:'Apps', icon:'spark', fn: () => go('apps') }, { t:'Comunidad', icon:'people', badge:'PRONTO', fn: () => go('comunidad') }, { t:'Mensajes', icon:'chat', badge:'PRONTO', fn: () => go('mensajes') },
     { t:'Papelera', icon:'trash', fn: () => papeleraModal() }, { t:'Feedback', icon:'chat', fn: () => { F.open = true; paintFb(); } },
   ]); },
   charMenu(e) { const r = rectOf(e); menu(r.left - 180, r.bottom + 6, [{ head: 'Personaje' }, ...S.chars.map(c => ({ t: c.name, icon:'user', on: c.id === S.active, fn: () => { S.active = c.id; S.img.prompt = ''; save(); render(); } })), '-', { t:'＋ Crear personaje', fn: A.newChar }]); },
@@ -3150,7 +3199,9 @@ const A = {
   async addRef() { const fs = await pickFiles('image/*', true); for (const f of fs) S.refs.push(await putMedia(f)); S.img.prompt = ''; save(); render(); },
   modelsAll(e) { const k = e.target.closest('[data-k]').dataset.k; S.mall = Object.assign({}, S.mall); S.mall[k] = !S.mall[k]; save(); render(); },
   modelInfo: () => modelInfoModal(false), vModelInfo: () => modelInfoModal(true),
-  async genImg() { const p = S.imgMode === 'pro' ? S.img.prompt : buildImgPrompt(); if (viaKey('img')) return directGen('img', p, refList()); await copy(p); importResultModal('img', p, refList()); },
+  async genImg() { if (S.imgMode === 'orig') { const p = String(S.img.raw || '').trim(); if (!p) return toast('Escribe el prompt'); const R = origRefs(); if (viaKey('img')) return directGen('img', p, R); await copy(p); return importResultModal('img', p, R); }
+    const p = S.imgMode === 'pro' ? S.img.prompt : buildImgPrompt(); if (viaKey('img')) return directGen('img', p, refList()); await copy(p); importResultModal('img', p, refList()); },
+  refSheet() { const m = char().sheet.main; if (!m) return toast('Aún no tiene ficha principal'); if (!S.refs.includes(m)) S.refs.unshift(m); save(); render(); },
   async genVid() { const p = buildVidPrompt(); const c = char(); const R = [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: c.sheet.main }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean); if (viaKey('vid')) return directGen('vid', p, R); await copy(p); importResultModal('vid', p, [S.vid.useSheet && { tag: 'ficha', what: 'ficha', ref: c.sheet.main }, S.vid.startRef && { tag: 'inicio', what: 'imagen inicial', ref: S.vid.startRef }, S.vid.endRef && { tag: 'final', what: 'imagen final', ref: S.vid.endRef }].filter(Boolean)); },
   async genMotion() { if (!S.vid.motionRef) return toast('Primero sube el vídeo a recrear'); const p = buildMotionPrompt(); const R = [{ tag: 'image_1', what: 'ficha', ref: char().sheet.main }, S.vid.imgRef && { tag: 'image_2', what: 'referencia', ref: S.vid.imgRef }].filter(Boolean); if (viaKey('motion')) return directGen('motion', p, R); await copy(p); importResultModal('vid', p, R); },
   modelSheet(e) { modelSheet(e.target.closest('[data-kind]')?.dataset.kind || genKind()); },
@@ -3163,6 +3214,7 @@ const A = {
   projActivate() { const f = S.creFolder; if (!S.folders.some(x => x.id === f)) return; S.proj = S.proj === f ? '' : f; save(); render(); toast(S.proj ? 'Lo que generes irá a «' + projName(f) + '»' : 'Lo nuevo ya no se guarda en ningún proyecto'); },
   async projEdit() { const p = S.folders.find(x => x.id === S.creFolder); if (!p) return; const o = await textModal('Editar proyecto', [['n', 'Nombre', '', false, p.name], ['d', 'Nota', 'De qué va, entregas, fechas…', true, p.note || '']]); if (!o || !o.n) return; p.name = o.n; p.note = o.d || ''; save(); render(); },
   async projDel() { const p = S.folders.find(x => x.id === S.creFolder); if (!p) return; if (!(await ask(`¿Borrar el proyecto «${p.name}»?\n\nSus imágenes, vídeos y audios NO se borran: quedan en Mis creaciones sin proyecto.`))) return; S.creaciones.forEach(x => { if (x.folder === p.id) x.folder = ''; }); S.audios.forEach(x => { if (x.folder === p.id) x.folder = ''; }); S.folders = S.folders.filter(x => x.id !== p.id); if (S.proj === p.id) S.proj = ''; S.creFolder = 'all'; save(); render(); toast('Proyecto borrado'); },
+  dlAll() { const f = S.creFolder; const L = S.creaciones.filter(x => !x.trash && !x.hidden && (f === 'all' || (f === 'fav' ? x.fav : x.folder === f))); dlZip(L, f === 'all' ? 'saga-creaciones' : f === 'fav' ? 'saga-favoritas' : 'saga-' + projName(f)); },
   async newFolder() { const o = await textModal('Nuevo proyecto', [['n','Nombre','Ej.: Eclipse Galicia'], ['d','Nota (opcional)','De qué va, entregas, fechas…']]); if (!o || !o.n) return; const id = uid(); S.folders.push({ id, name: o.n, note: o.d || '', t: now() }); save(); render(); return id; },
   trashCre() { const p = curCre(); if (!p) return; p.trash = true; toTrash('creacion', p, p.model || 'Creación', p.kind === 'img' ? p.media : ''); S.picked.cre = ''; save(); render(); toast('Movida a la papelera'); },
   creToVideo() { const p = curCre(); if (!p) return; S.vid.que = 'crear'; S.vid.startRef = p.media; save(); go('video'); },
@@ -3630,6 +3682,9 @@ document.addEventListener('click', async e => {
   if ((el = d('[data-compt]'))) { const [id, g] = el.dataset.compt.split('|'); if (g === 'siempre') S.compsOff[id] = !S.compsOff[id]; else S.compsOff['on:' + id] = !S.compsOff['on:' + id]; S.img.prompt = ''; save(); return render(); }
   if ((el = d('[data-receta]'))) { return applyReceta(RECETAS.find(r => r.id === el.dataset.receta)); }
   if ((el = d('[data-animate]'))) { const p = S.creaciones.find(x => x.id === el.dataset.animate); S.vid.que = 'crear'; S.vid.startRef = p.media; save(); return render(); }
+  if ((el = d('[data-cact]'))) { e.stopPropagation(); const [a, id] = el.dataset.cact.split('|'); creAct(a, id); return; }
+  if ((el = d('[data-delref]'))) { e.stopPropagation(); S.refs.splice(+el.dataset.delref, 1); save(); return render(); }
+  if ((el = d('[data-apptool]'))) { return pickForTool(el.dataset.apptool); }
   if ((el = d('[data-favcre]'))) { e.stopPropagation(); const x = S.creaciones.find(y => y.id === el.dataset.favcre); x.fav = !x.fav; save(); return render(); }
   if ((el = d('[data-cre]'))) { const id = el.dataset.cre; if (S.selMode) { S.selected = S.selected.includes(id) ? S.selected.filter(x => x !== id) : [...S.selected, id]; return render(); } if (S.section !== 'creaciones') return lightbox(id); if (S.picked.cre === id && !isMob()) return lightbox(id); S.picked.cre = id; if (isMob()) { S.mv = S.mv || {}; S.mv.creaciones = 0; try { scrollTo(0, 0); } catch (x) {} } save(); return render(); }
   if ((el = d('[data-folder]'))) { S.creFolder = el.dataset.folder; S.picked.cre = ''; save(); return render(); }
@@ -3674,6 +3729,7 @@ document.addEventListener('input', e => {
   if (t.closest('#fbw') && t.classList.contains('iaresp')) { F.iaResp = t.value; const b = $('#fbw [data-a="iaUse"]'); if (b) b.disabled = !F.iaResp.trim(); return; }
   if (t.closest('#fbw') && t.classList.contains('fbta')) { F.texto = t.value; const b = $('#fbw [data-a="fbSend"]'); if (b) b.disabled = !(F.texto.trim() || F.audio || F.archivos.length); return; }
   if (t.dataset.f) { char()[t.dataset.f] = t.value; S.img.prompt = ''; save(); if (['name','handle','age'].includes(t.dataset.f)) { clearTimeout(t._r); t._r = setTimeout(() => { const pos = t.selectionStart; const f = t.dataset.f; render(); const n = $(`#side [data-f="${f}"]`); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 700); } return; }
+  if (t.hasAttribute('data-imgraw')) { S.img.raw = t.value; save(); return; }
   if (t.hasAttribute('data-imgprompt')) { S.img.prompt = t.value; syncHl(t); save(); return; }
   if (t.hasAttribute('data-imgidea')) { S.img.idea = t.value; S.img.prompt = ''; save(); return; }
   if (t.hasAttribute('data-vextra')) { S.vid.extra = t.value; save(); return; }
@@ -3721,7 +3777,7 @@ document.addEventListener('drop', async e => {
 document.addEventListener('toggle', e => { const d = e.target; if (d.matches && d.matches('details[data-sec]')) { S.open = S.open || {}; S.open[d.dataset.sec] = d.open; save(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeMenu(); if (F.open) { F.open = false; fbStop(); paintFb(); } } });
 /* ---------- accesibilidad: todo lo que se toca también se alcanza con el teclado y tiene nombre ---------- */
-const CLICKABLE = '[data-a],[data-go],[data-pick],[data-cre],[data-choose],[data-tile],[data-folder],[data-receta],[data-wz],[data-wzstep],[data-wizmode],[data-amode],[data-amodel],[data-atag],[data-char],[data-filter],[data-imgmodel],[data-vidmodel],[data-vmotor],[data-vcam],[data-vstyle],[data-vratio],[data-ratio],[data-vbox],[data-sheet],[data-color],[data-compt],[data-recreate],[data-recreate2],[data-copy],[data-paptab],[data-fichaimg],[data-compimg],[data-guia],[data-mv],[data-ptab],[data-size],[data-imgq],[data-vq],[data-fbtipo],[data-untile],[data-unvbox],[data-favcre],[data-favref],[data-animate],[data-restore],[data-purge],[data-apikey],[data-snapgo],[data-snapdl],[data-lvuse],[data-choose]';
+const CLICKABLE = '[data-delref],[data-cact],[data-apptool],[data-a],[data-go],[data-pick],[data-cre],[data-choose],[data-tile],[data-folder],[data-receta],[data-wz],[data-wzstep],[data-wizmode],[data-amode],[data-amodel],[data-atag],[data-char],[data-filter],[data-imgmodel],[data-vidmodel],[data-vmotor],[data-vcam],[data-vstyle],[data-vratio],[data-ratio],[data-vbox],[data-sheet],[data-color],[data-compt],[data-recreate],[data-recreate2],[data-copy],[data-paptab],[data-fichaimg],[data-compimg],[data-guia],[data-mv],[data-ptab],[data-size],[data-imgq],[data-vq],[data-fbtipo],[data-untile],[data-unvbox],[data-favcre],[data-favref],[data-animate],[data-restore],[data-purge],[data-apikey],[data-snapgo],[data-snapdl],[data-lvuse],[data-choose]';
 function a11y() {
   for (const el of document.body.querySelectorAll(CLICKABLE)) { if (el.matches('button,a[href],input,select,textarea,summary,label') || el.hasAttribute('tabindex')) continue; el.tabIndex = 0; if (!el.hasAttribute('role')) el.setAttribute('role', 'button'); }
   for (const el of document.body.querySelectorAll('button:not([aria-label]),[role=button]:not([aria-label])')) if (!el.textContent.trim() && el.title) el.setAttribute('aria-label', el.title);
@@ -4294,7 +4350,7 @@ async function jobFinish(id, r, g) {
       catch (e) { bad.push(u); continue; }
       if (!alive(g)) return;
       try { const media = await putMedia(f); const cid = uid(); const first = !j0.cre.length;
-        S.creaciones.unshift({ id: cid, kind: f.type.startsWith('video') ? 'vid' : 'img', media, prompt: j0.prompt, model: j0.mname + ' · ' + PNAME[j0.provider], cost: first && j0.cost > 0 ? +(+j0.cost).toFixed(4) : 0, date: today(), t: now(), fav: false, folder: (j0.proj && S.folders.some(f => f.id === j0.proj)) ? j0.proj : '', char: j0.char || S.active, trash: false,
+        S.creaciones.unshift({ id: cid, kind: f.type.startsWith('video') ? 'vid' : 'img', media, prompt: j0.prompt, model: j0.mname + ' · ' + PNAME[j0.provider], cost: first && j0.cost > 0 ? +(+j0.cost).toFixed(4) : 0, date: today(), t: now(), fav: false, folder: (j0.proj && S.folders.some(f => f.id === j0.proj)) ? j0.proj : '', char: j0.char || S.active, trash: false, parent: j0.parent || undefined, tag: j0.tag || undefined,
           gen: { provider: j0.provider, providerModelId: j0.pid, familyId: j0.family || '', version: j0.ver || '', modelName: j0.mname, params: j0.pub || {}, jobId: j0.id, cost: j0.cost > 0 ? { usd: +j0.cost, st: 'known' } : { st: j0.pst || 'unk' } } });
         writeState(); j0.got.push(u); j0.cre.push(cid); jobUpd(id, j => { j.got = j0.got.slice(); j.cre = j0.cre.slice(); j.dl = now(); }); render(); }
       catch (e) { bad.push(u); toast(e.message || 'No se pudo guardar el resultado', 5000); }
@@ -4380,6 +4436,78 @@ async function directGen(kind, prompt, refs) {
       toast(`En marcha en ${PNAME[m.provider]}. Te aviso cuando esté (puedes seguir trabajando).`, 4000); jobKick(4000);
     } catch (e) { if (!alive(g)) return; jobUpd(job.id, j => { j.status = 'failed'; j.err = errCode(e); j.detail = e.detail || ''; delete j.schema; }); toast(ERRS[errCode(e)] + (e.detail ? ' (' + e.detail + ')' : ''), 6000); }
   };
+}
+/* ---------- herramientas (fal): 4K, variaciones, fondo, logos, profundidad, historias ---------- */
+const VARI_P = 'Create a new photo that is a natural variation of this exact image: the same person with the identical face, hair, outfit and place, same light and photographic style. Change only the pose, the expression and the camera angle slightly. Photoreal, no text.';
+const STORY_P = [
+  'Same person, same outfit and same place as this photo, a few seconds later in a candid moment: walking and laughing, shot from a slightly different angle. Photoreal, vertical 9:16, no text.',
+  'Same person, same outfit and same place as this photo: close-up selfie taken with her phone, natural smile, arm visible. Photoreal, vertical 9:16, no text.',
+  'Same person, same outfit and same place as this photo: detail shot of her hands and outfit, face partly visible. Photoreal, vertical 9:16, no text.',
+  'Same person, same outfit and same place as this photo, seen from behind looking at the view, over-the-shoulder shot. Photoreal, vertical 9:16, no text.',
+  'Same person, same outfit and same place as this photo, sitting and relaxing, looking at the camera, wide shot that shows the whole place. Photoreal, vertical 9:16, no text.'];
+const TOOLS = {
+  up4k:  { n:'Ampliar a 4K', d:'La misma imagen a 4K, más nítida (SeedVR).', pid:'fal-ai/seedvr/upscale/image', f:'image_url', p:{ upscale_mode:'target', target_resolution:'2160p', output_format:'png' }, usd:0.01, tag:'4K', i:'plus' },
+  vari:  { n:'Variación', d:'Otra versión: misma persona, ropa y sitio; cambia pose y ángulo (Seedream 5.0 Flash).', pid:'bytedance/seedream/v5/flash/edit', f:'image_urls', p:{ prompt: VARI_P }, usd:0.027, tag:'Variación', i:'photos' },
+  nobg:  { n:'Quitar fondo', d:'PNG con el fondo transparente (BiRefNet).', pid:'fal-ai/birefnet/v2', f:'image_url', p:{ model:'General Use (Heavy)', output_format:'png' }, usd:0, tag:'Sin fondo', i:'image' },
+  nologo:{ n:'Eliminar logos', d:'Quita marcas de agua, logos y textos encima.', pid:'fal-ai/image-editing/object-removal', f:'image_url', p:{ prompt:'watermark, logo, text overlay, caption', output_format:'png' }, usd:0.04, tag:'Sin logos', i:'check' },
+  depth: { n:'Mapa de profundidad', d:'Lo cerca sale claro y lo lejos oscuro: para efectos 3D y de luz en vídeo.', pid:'fal-ai/image-preprocessors/depth-anything/v2', f:'image_url', p:{}, usd:0, tag:'Profundidad', i:'frame' },
+};
+async function runTool(key, media, o = {}) {
+  const T = TOOLS[key]; if (!T || !media) return false;
+  if (!provOk('fal')) { toast('Las herramientas usan tu API de fal: conéctala en Mis APIs (botón «Probar»).', 5000); return false; }
+  const c = credOf('fal'); const params = Object.assign({}, T.p, o.p || {});
+  const m = { provider: 'fal', pid: T.pid, imgField: T.f, name: T.n, key: 'fal:' + T.pid };
+  const job = { id: 'j' + uid() + uid(), acc: ACC.id, provider: 'fal', pid: T.pid, mkey: m.key, mname: T.n, family: '', ver: '', kind: 'img', char: S.active, proj: o.proj != null ? o.proj : projOn(), prompt: params.prompt || '', params, pub: Object.assign({}, params), parent: o.parent || '', tag: o.tag || T.tag, cost: T.usd || 0, pst: T.usd ? 'est' : 'unk', status: 'submitting', t: now(), u: now(), tries: 0 };
+  const a = jobsGet(); a.unshift(job); if (!jobsSet(a)) { toast('No hay espacio en este dispositivo para guardar el trabajo', 4500); return false; }
+  paintJobs(); const g = ACC.gen;
+  try { const b = await refBlob(media); if (!b) throw gErr('UNSUPPORTED_INPUT', 'no encuentro la imagen original');
+    const sent = await ADAPTERS.fal.submit(c, m, job, [{ blob: b }]); if (!alive(g)) return false;
+    jobUpd(job.id, j => { j.task = sent.task; j.token = ''; j.status = 'queued'; j.next = now() + 4000; }); jobKick(4000); return true;
+  } catch (e) { if (!alive(g)) return false; jobUpd(job.id, j => { j.status = 'failed'; j.err = errCode(e); j.detail = e.detail || ''; }); toast(ERRS[errCode(e)] + (e.detail ? ' (' + e.detail + ')' : ''), 6000); return false; }
+}
+async function toolOn(key, cre) { const T = TOOLS[key]; if (!cre || cre.kind !== 'img') return toast('Elige una imagen'); const ok = await runTool(key, cre.media, { parent: cre.id || '', proj: cre.folder || projOn() }); if (ok) toast(`${T.n}: en marcha en fal${T.usd ? ' (~' + money(T.usd) + ')' : ''}. Aparecerá en Creaciones.`, 4000); }
+async function storiesOn(cre) {
+  if (!cre || cre.kind !== 'img') return toast('Elige una imagen');
+  if (!provOk('fal')) return toast('Las historias usan tu API de fal: conéctala en Mis APIs (botón «Probar»).', 5000);
+  if (!(await ask(`Historias: 5 fotos nuevas a partir de esta (misma persona, ropa y sitio, distintos momentos).\n\nSe generan en fal con Seedream 5.0 Flash: unos ${money(TOOLS.vari.usd * 5)} en total.`))) return;
+  let n = 0; for (const [i, p] of STORY_P.entries()) if (await runTool('vari', cre.media, { parent: cre.id || '', proj: cre.folder || projOn(), p: { prompt: p }, tag: 'Historia ' + (i + 1) })) n++;
+  if (n) toast(`${n} historias en marcha. Aparecerán en Creaciones · Variaciones.`, 4500);
+}
+function creActs(p) {
+  if (!p) return '';
+  const L = p.kind === 'img' ? [['dl','down','Descargar'],['recrear','spark','Recrear'],['t:up4k','plus','Ampliar a 4K'],['t:vari','photos','Variación'],['stories','book','Historias'],['t:nobg','image','Quitar fondo'],['t:nologo','check','Quitar logos'],['copyP','note','Copiar prompt'],['hide','moon', p.hidden ? 'Mostrar' : 'Ocultar']]
+    : [['dl','down','Descargar'],['copyP','note','Copiar prompt'],['hide','moon', p.hidden ? 'Mostrar' : 'Ocultar']];
+  return `<div class="cacts">${L.map(([a, i, t]) => `<button class="cact" data-cact="${a}|${p.id}" title="${esc(t)}">${ic(i, 'width="16" height="16"')}<span>${esc(t)}</span></button>`).join('')}</div>`;
+}
+async function creAct(a, id) {
+  const p = S.creaciones.find(x => x.id === id); if (!p) return;
+  if (a === 'dl') { const x = document.createElement('a'); x.href = src(p.media); x.download = 'saga-' + p.id; x.click(); return; }
+  if (a === 'recrear') { S.picked.cre = p.id; return A.creAsRef(); }
+  if (a === 'copyP') { if (!p.prompt) return toast('Esta creación no tiene prompt guardado'); await copy(p.prompt); return toast('Prompt copiado'); }
+  if (a === 'hide') { p.hidden = !p.hidden; save(); render(); return toast(p.hidden ? 'Oculta: la ves en Creaciones · Ocultas' : 'Vuelve a verse'); }
+  if (a === 'stories') return storiesOn(p);
+  if (a.startsWith('t:')) return toolOn(a.slice(2), p);
+}
+async function pickForTool(key) {
+  const T = TOOLS[key] || { n: 'Historias', d: '1 foto → 5 historias: la misma persona en distintos momentos del mismo sitio.' };
+  const L = S.creaciones.filter(x => x.kind === 'img' && !x.trash).slice(0, 60);
+  const sc = modal(`<h2>${esc(T.n)}</h2><p class="note">${esc(T.d)} Elige una imagen o sube una.</p>
+    <div class="row" style="margin:12px 0"><button class="btn acc" id="tpup">⇧ Subir imagen</button></div>
+    <div class="grid S" style="max-height:52vh;overflow:auto">${L.map(x => `<div class="it" data-tpick="${x.id}"><img src="${src(x.media)}"></div>`).join('') || '<p class="note">Aún no tienes imágenes en Creaciones.</p>'}</div>`, null, 'wide');
+  const go_ = async cre => { closeModal(); if (key === 'stories') await storiesOn(cre); else await toolOn(key, cre); };
+  sc.querySelectorAll('[data-tpick]').forEach(el => el.onclick = () => go_(S.creaciones.find(x => x.id === el.dataset.tpick)));
+  sc.querySelector('#tpup').onclick = async () => { const fs = await pickFiles('image/*', false); if (!fs || !fs[0]) return; const media = await putMedia(fs[0]); await go_({ id: '', kind: 'img', media, folder: '' }); };
+}
+let JSZIP_P = null;
+function loadZip() { if (window.JSZip) return Promise.resolve(window.JSZip); return JSZIP_P = JSZIP_P || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = () => res(window.JSZip); sc.onerror = () => { JSZIP_P = null; rej(new Error('no se pudo cargar el compresor')); }; document.head.appendChild(sc); }); }
+async function dlZip(items, name) {
+  if (!items.length) return toast('No hay nada que descargar');
+  toast(`Preparando ${items.length} archivos…`, 3000);
+  try { const Z = await loadZip(); const z = new Z(); let i = 0, tot = 0;
+    for (const x of items) { const b = await refBlob(x.media); if (!b) continue; tot += b.size; if (tot > 1.5e9) { toast('Demasiado grande: se corta en 1,5 GB', 4000); break; } i++; z.file(`${String(i).padStart(3, '0')}-${x.kind === 'vid' ? 'video' : 'imagen'}-${x.id}.${extOf(b.type)}`, b); if (x.prompt) z.file(`${String(i).padStart(3, '0')}-prompt.txt`, x.prompt); }
+    const out = await z.generateAsync({ type: 'blob' }); const a = document.createElement('a'); a.href = URL.createObjectURL(out); a.download = (name || 'saga') .replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') + '.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    toast(`Listo: ${i} archivos en el zip`); }
+  catch (e) { toast('No se pudo crear el zip: ' + (e.message || e), 5000); }
 }
 /* ---------- probar conexión (gratis: nunca genera) ---------- */
 /* «Probar» también en las cuentas sin generación directa: una llamada gratuita que solo comprueba la clave (y el saldo si el servicio lo dice).
