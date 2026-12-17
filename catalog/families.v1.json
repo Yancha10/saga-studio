@@ -862,6 +862,16 @@
      "source": "https://fal.ai/models/meta/muse-video-2/text-to-video"
     }
    ]
+  },
+  "magi2": {
+   "name": "MAGI-2",
+   "endpoints": [
+    {
+     "provider": "fal",
+     "id": "sand-ai/magi-2/text-to-video",
+     "source": "https://fal.ai/models/sand-ai/magi-2/text-to-video"
+    }
+   ]
   }
  }
 }

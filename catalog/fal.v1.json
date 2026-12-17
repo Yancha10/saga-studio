@@ -1065,6 +1065,16 @@
      "note": "por defecto 16:9"
     }
    ]
+  },
+  {
+   "pid": "sand-ai/magi-2/text-to-video",
+   "kind": "vid",
+   "name": "MAGI-2 · texto a vídeo",
+   "family": "magi2",
+   "ver": "2",
+   "imgField": "",
+   "desc": "fal: $0.10/s (1080p), 4–30 s con audio",
+   "src": "https://fal.ai/models/sand-ai/magi-2/text-to-video"
   }
  ]
 }
