@@ -1,7 +1,7 @@
 {
  "v": 1,
  "provider": "fal",
- "reviewed": "2026-10-15",
+ "reviewed": "2026-12-17",
  "source": "Fichas oficiales https://fal.ai/models/<id> (esquema en /llms.txt). Solo ids y campos de imagen comprobados.",
  "models": [
   {
@@ -563,6 +563,508 @@
    "imgField": "image_urls",
    "desc": "",
    "src": "https://fal.ai/models/fal-ai/qwen-image-edit-2511"
+  },
+  {
+   "pid": "alibaba/happy-wan/text-to-video",
+   "kind": "vid",
+   "name": "HappyWan (Wan 4.0) · texto a vídeo",
+   "family": "hwan",
+   "ver": "4.0",
+   "imgField": "",
+   "desc": "fal: $0.05–0.20/s según resolución",
+   "src": "https://fal.ai/models/alibaba/happy-wan/text-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 2 a 45; por defecto 5"
+    },
+    {
+     "id": "resolution",
+     "type": "text",
+     "label": "Resolución",
+     "opts": [
+      {
+       "v": "480p",
+       "l": "480p"
+      },
+      {
+       "v": "720p",
+       "l": "720p"
+      },
+      {
+       "v": "1080p",
+       "l": "1080p"
+      }
+     ],
+     "note": "por defecto 1080p"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "adaptive",
+       "l": "adaptive"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      },
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      }
+     ],
+     "note": "por defecto adaptive"
+    },
+    {
+     "id": "audio",
+     "type": "bool",
+     "label": "Generar audio",
+     "adv": true
+    }
+   ]
+  },
+  {
+   "pid": "alibaba/happy-wan/image-to-video",
+   "kind": "vid",
+   "name": "HappyWan (Wan 4.0) · imagen a vídeo",
+   "family": "hwan",
+   "ver": "4.0",
+   "imgField": "start_image_url",
+   "desc": "fal: $0.05–0.20/s según resolución",
+   "src": "https://fal.ai/models/alibaba/happy-wan/image-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 2 a 45; por defecto 5"
+    },
+    {
+     "id": "resolution",
+     "type": "text",
+     "label": "Resolución",
+     "opts": [
+      {
+       "v": "480p",
+       "l": "480p"
+      },
+      {
+       "v": "720p",
+       "l": "720p"
+      },
+      {
+       "v": "1080p",
+       "l": "1080p"
+      }
+     ],
+     "note": "por defecto 1080p"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "adaptive",
+       "l": "adaptive"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      },
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      }
+     ],
+     "note": "por defecto adaptive"
+    },
+    {
+     "id": "audio",
+     "type": "bool",
+     "label": "Generar audio",
+     "adv": true
+    }
+   ]
+  },
+  {
+   "pid": "alibaba/happy-wan/reference-to-video",
+   "kind": "vid",
+   "name": "HappyWan (Wan 4.0) · referencias",
+   "family": "hwan",
+   "ver": "4.0",
+   "imgField": "reference_image_urls",
+   "desc": "Hasta 50 imágenes de referencia. fal: $0.05–0.20/s",
+   "src": "https://fal.ai/models/alibaba/happy-wan/reference-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 2 a 45; por defecto 5"
+    },
+    {
+     "id": "resolution",
+     "type": "text",
+     "label": "Resolución",
+     "opts": [
+      {
+       "v": "480p",
+       "l": "480p"
+      },
+      {
+       "v": "720p",
+       "l": "720p"
+      },
+      {
+       "v": "1080p",
+       "l": "1080p"
+      }
+     ],
+     "note": "por defecto 1080p"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "adaptive",
+       "l": "adaptive"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      },
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      }
+     ],
+     "note": "por defecto adaptive"
+    },
+    {
+     "id": "audio",
+     "type": "bool",
+     "label": "Generar audio",
+     "adv": true
+    }
+   ]
+  },
+  {
+   "pid": "kling/v4.5-preview/text-to-video",
+   "kind": "vid",
+   "name": "Kling 4.5 Preview · texto a vídeo",
+   "family": "k45",
+   "ver": "4.5",
+   "imgField": "",
+   "desc": "fal: $0.049/s a 480p · $0.197/s a 1080p. Audio siempre activo",
+   "src": "https://fal.ai/models/kling/v4.5-preview/text-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 3 a 45; por defecto 10"
+    },
+    {
+     "id": "resolution",
+     "type": "text",
+     "label": "Resolución",
+     "opts": [
+      {
+       "v": "480p",
+       "l": "480p"
+      },
+      {
+       "v": "1080p",
+       "l": "1080p"
+      }
+     ],
+     "note": "480p es el borrador; por defecto 1080p"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "auto",
+       "l": "auto"
+      },
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      }
+     ],
+     "note": "por defecto 16:9"
+    }
+   ]
+  },
+  {
+   "pid": "kling/v4.5-preview/image-to-video",
+   "kind": "vid",
+   "name": "Kling 4.5 Preview · imagen a vídeo",
+   "family": "k45",
+   "ver": "4.5",
+   "imgField": "start_image_url",
+   "desc": "fal: $0.049/s a 480p · $0.197/s a 1080p. Audio siempre activo",
+   "src": "https://fal.ai/models/kling/v4.5-preview/image-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 3 a 45; por defecto 10"
+    },
+    {
+     "id": "resolution",
+     "type": "text",
+     "label": "Resolución",
+     "opts": [
+      {
+       "v": "480p",
+       "l": "480p"
+      },
+      {
+       "v": "1080p",
+       "l": "1080p"
+      }
+     ],
+     "note": "480p es el borrador; por defecto 1080p"
+    }
+   ]
+  },
+  {
+   "pid": "meta/muse-video-2/text-to-video",
+   "kind": "vid",
+   "name": "Muse Video 2 · texto a vídeo",
+   "family": "muse2",
+   "ver": "2",
+   "imgField": "",
+   "desc": "fal: $0.08/s · solo 720p",
+   "src": "https://fal.ai/models/meta/muse-video-2/text-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 4 a 30; por defecto 5"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      }
+     ],
+     "note": "por defecto 16:9"
+    }
+   ]
+  },
+  {
+   "pid": "meta/muse-video-2/image-to-video",
+   "kind": "vid",
+   "name": "Muse Video 2 · imagen a vídeo",
+   "family": "muse2",
+   "ver": "2",
+   "imgField": "image_url",
+   "desc": "fal: $0.08/s · solo 720p",
+   "src": "https://fal.ai/models/meta/muse-video-2/image-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 4 a 30; por defecto 5"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      }
+     ],
+     "note": "si lo dejas vacío, el más parecido a tu imagen"
+    }
+   ]
+  },
+  {
+   "pid": "meta/muse-video-2/reference-to-video",
+   "kind": "vid",
+   "name": "Muse Video 2 · referencias",
+   "family": "muse2",
+   "ver": "2",
+   "imgField": "reference_image_urls",
+   "desc": "Hasta 20 imágenes de referencia. fal: $0.08/s · solo 720p",
+   "src": "https://fal.ai/models/meta/muse-video-2/reference-to-video",
+   "fields": [
+    {
+     "id": "duration",
+     "type": "int",
+     "label": "Duración (s)",
+     "num": true,
+     "note": "de 4 a 30; por defecto 5"
+    },
+    {
+     "id": "aspect_ratio",
+     "type": "text",
+     "label": "Formato",
+     "opts": [
+      {
+       "v": "16:9",
+       "l": "16:9"
+      },
+      {
+       "v": "9:16",
+       "l": "9:16"
+      },
+      {
+       "v": "1:1",
+       "l": "1:1"
+      },
+      {
+       "v": "4:3",
+       "l": "4:3"
+      },
+      {
+       "v": "3:4",
+       "l": "3:4"
+      },
+      {
+       "v": "21:9",
+       "l": "21:9"
+      }
+     ],
+     "note": "por defecto 16:9"
+    }
+   ]
   }
  ]
 }

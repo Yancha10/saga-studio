@@ -1,6 +1,6 @@
 {
  "v": 1,
- "reviewed": "2026-10-15",
+ "reviewed": "2026-12-17",
  "notes": "Qué modelos de cada servicio son el mismo modelo que uno de la lista de Saga Studio. Solo entradas comprobadas en la documentación oficial del servicio; en la duda, no se añade. Saga Studio nunca elige el servicio por ti: esto solo los marca como «Recomendados» en el buscador.",
  "families": {
   "wan30": {
@@ -780,6 +780,86 @@
      "provider": "higgsfield",
      "id": "alibaba/qwen-image-3/edit",
      "source": "https://docs.higgsfield.ai/docs/models/qwen-image-3/edit"
+    }
+   ]
+  },
+  "hwan": {
+   "name": "HappyWan (Wan 4.0)",
+   "endpoints": [
+    {
+     "provider": "fal",
+     "id": "alibaba/happy-wan/image-to-video",
+     "source": "https://fal.ai/models/alibaba/happy-wan/image-to-video"
+    },
+    {
+     "provider": "fal",
+     "id": "alibaba/happy-wan/reference-to-video",
+     "source": "https://fal.ai/models/alibaba/happy-wan/reference-to-video"
+    },
+    {
+     "provider": "fal",
+     "id": "alibaba/happy-wan/text-to-video",
+     "source": "https://fal.ai/models/alibaba/happy-wan/text-to-video"
+    },
+    {
+     "provider": "wiro",
+     "id": "alibaba/happywan",
+     "source": "https://wiro.ai/models/alibaba/happywan"
+    },
+    {
+     "provider": "wiro",
+     "id": "alibaba/happywan-r2v",
+     "source": "https://wiro.ai/models/alibaba/happywan-r2v"
+    }
+   ]
+  },
+  "hwanp": {
+   "name": "HappyWan Prime",
+   "endpoints": [
+    {
+     "provider": "wiro",
+     "id": "alibaba/happywan-prime",
+     "source": "https://wiro.ai/models/alibaba/happywan-prime"
+    }
+   ]
+  },
+  "k45": {
+   "name": "Kling 4.5 Preview",
+   "endpoints": [
+    {
+     "provider": "fal",
+     "id": "kling/v4.5-preview/image-to-video",
+     "source": "https://fal.ai/models/kling/v4.5-preview/image-to-video"
+    },
+    {
+     "provider": "fal",
+     "id": "kling/v4.5-preview/text-to-video",
+     "source": "https://fal.ai/models/kling/v4.5-preview/text-to-video"
+    },
+    {
+     "provider": "wiro",
+     "id": "klingai/kling-v4-5-preview",
+     "source": "https://wiro.ai/models/klingai/kling-v4-5-preview"
+    }
+   ]
+  },
+  "muse2": {
+   "name": "Muse Video 2",
+   "endpoints": [
+    {
+     "provider": "fal",
+     "id": "meta/muse-video-2/image-to-video",
+     "source": "https://fal.ai/models/meta/muse-video-2/image-to-video"
+    },
+    {
+     "provider": "fal",
+     "id": "meta/muse-video-2/reference-to-video",
+     "source": "https://fal.ai/models/meta/muse-video-2/reference-to-video"
+    },
+    {
+     "provider": "fal",
+     "id": "meta/muse-video-2/text-to-video",
+     "source": "https://fal.ai/models/meta/muse-video-2/text-to-video"
     }
    ]
   }
