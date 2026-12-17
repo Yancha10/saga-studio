@@ -1158,6 +1158,7 @@ body.gated>header,body.gated>main,body.gated>#mnav,body.gated>#mtabs,body.gated 
 .pl.live .pld{background:#3ddc84;box-shadow:0 0 8px #3ddc84}.pl.key .pld{background:#f5b041}.pl.man .pld{background:#8a8aa0}
 .pl.on{border-color:transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
 .plnote{font-size:12px}
+.cheapwarn{color:#fbbf24;font-weight:600}
 .seg2{display:flex;gap:6px;flex-wrap:wrap}.seg2 button{flex:1 1 0;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
 .seg2 button b{font-size:13px}.seg2 button small{font-size:10px;color:var(--mut)}.seg2 button.on{border-color:transparent;background:var(--grad);color:#fff}.seg2 button.on small{color:rgba(255,255,255,.85)}.seg2 button.soft{opacity:.55}
 .durrow{display:flex;align-items:center;gap:12px}.durrow input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--hot,#f05a9a) var(--p),rgba(255,255,255,.12) var(--p));padding:0;border:0}
@@ -4072,6 +4073,22 @@ function curPlat(kind) {
   return L.includes(pf) ? pf : L[0] || '';
 }
 const platState = p => ADAPTERS[p] ? (provOk(p) ? 'live' : 'key') : 'man';
+/* precios de referencia (USD por segundo de vídeo) por modelo y plataforma; solo donde los hemos mirado. Higgsfield: precio de su API. */
+const PRICES = {
+  k45:   { fal: 0.049, wavespeed: 0.066 },
+  hwan:  { fal: 0.05,  wavespeed: 0.05 },
+  hwanp: { wavespeed: 0.07 },
+  muse2: { fal: 0.08,  wavespeed: 0.088 },
+  magi2: { wavespeed: 0.08, higgsfield: 0.08, fal: 0.10 }
+};
+function cheaperWarn(kind, p, id) {
+  const T = PRICES[id]; if (!T) return '';
+  const here = T[p]; const best = Object.keys(T).sort((a, b) => T[a] - T[b])[0];
+  if (!best || best === p) return '';
+  if (here != null && T[best] >= here - 0.0005) return '';
+  const nm = k => PLAT_ID[k] || k, usd = v => '$' + String(+v.toFixed(3)) + '/s';
+  return `<br><b class="cheapwarn">💲 Más barato en ${esc(nm(best))}: ~${usd(T[best])}${here != null ? ` (aquí ~${usd(here)}, un ${Math.round((1 - T[best] / here) * 100)}% menos)` : ' (aquí no tengo el precio)'}. Precios orientativos: compruébalo antes.</b>`;
+}
 function platWhy(kind, p, id) {
   const n = esc(PLAT_ID[p] || p);
   if (ADAPTERS[p] && famKeys(id, p).length) return provOk(p) ? `✓ Se genera aquí con tu API de ${n} y se cobra en tu saldo de ${n}.` : `Conecta tu API de ${n} en Mis APIs (botón «Probar») y se generará aquí. Mientras, se copia el prompt.`;
@@ -4087,7 +4104,7 @@ function platformRow(kind) {
   const P = platsFor(kind);
   const chips = P.map(p => `<button class="pl ${!vm && p === cur ? 'on' : ''} ${platState(p)}" data-plat="${kind}|${p}"><span class="pld"></span><b>${esc(PLAT_ID[p])}</b><small>${platState(p) === 'live' ? 'API lista' : platState(p) === 'key' ? 'falta tu API' : 'manual'} · ${modelsOn(kind, p).length}</small></button>`).join('');
   const vars = !vm && ADAPTERS[cur] && provOk(cur) && famKeys(id, cur).length > 1 ? `<select class="platvar" data-platvar="${kind}">${famKeys(id, cur).map(k => { const mm = findModel(k); return `<option value="${esc(k)}" ${k === vk ? 'selected' : ''}>${esc(mm ? mm.name : k.split(':').slice(1).join(':'))}</option>`; }).join('')}</select>` : '';
-  const why = vm ? `Con un modelo del buscador: <b>${esc(PNAME[vm.provider])} · ${esc(vm.name)}</b> <a class="lnk" data-plat="${kind}|${cur}">volver</a>` : platWhy(kind, cur, id);
+  const why = vm ? `Con un modelo del buscador: <b>${esc(PNAME[vm.provider])} · ${esc(vm.name)}</b> <a class="lnk" data-plat="${kind}|${cur}">volver</a>` : platWhy(kind, cur, id) + (vm ? '' : cheaperWarn(kind, cur, id));
   return `<div class="stack platrow"><div class="between"><span class="lbl">1 · Plataforma${S.nsfw ? ' <i class="nsfwtag">🔥 solo las que lo admiten</i>' : ''}</span><a class="lnk" data-a="apis">Mis APIs</a></div>
     <div class="plrow">${chips}</div>
     <div class="between"><span class="lbl">2 · Modelo en ${esc(PLAT_ID[cur] || '—')}</span></div>${modelCard(kind)}${vars}<p class="note plnote">${why}</p></div>`;
