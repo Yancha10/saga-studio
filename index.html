@@ -1394,6 +1394,9 @@ const TILE_ICON = { prenda:'hanger', peinado:'hair', expresion:'face', efecto:'c
 
 /* ---------- modelos (lista y para qué sirve cada uno) ---------- */
 const IMG_MODELS = [
+  { top:1, id:'nb3', n:'Nano Banana 3', p:'Higgsfield', refs:14, tarifa:'EvoLink: $0.03 (1K) · $0.045 (2K) · $0.10 (4K)', cheap:'1K ≈ $0.03/imagen (EvoLink); en Higgsfield, en créditos', tag:'Nuevo de Google', info:'Hasta 14 referencias, 1K a 8K, PNG transparente y máscara para editar. Con búsqueda web opcional.' },
+  { id:'gptimg26', n:'GPT Image 2.6', p:'Higgsfield', refs:16, tarifa:'EvoLink: $0.025 (baja) · $0.044 (media) · $0.053 (alta)', cheap:'calidad baja ≈ $0.025/imagen (EvoLink)', tag:'Nuevo de OpenAI', info:'Hasta 16 referencias, máscara y boceto, GIF y SVG. GPT Image 2 se retira el 10 feb 2027.' },
+  { id:'sd55', n:'Seedream 5.5', p:'Higgsfield', refs:10, tarifa:'$0.016 (1K) · $0.028 (2K) · $0.063 (3K)', cheap:'1K ≈ $0.016/imagen (EvoLink)', tag:'Nuevo y barato', info:'Hasta 10 referencias, PNG transparente. Bueno para editar sin tocar lo demás.' },
   { top:1, id:'seedream', nsfw:true, usd:{std:0.045,high:0.09},  n:'Seedream 5.0 Pro',  p:'Higgsfield · fal · WaveSpeed · Wiro · Magnific', refs:10, tag:'El de todos los días', info:'El más equilibrado: mantiene muy bien la cara y el cuerpo y admite hasta 10 referencias. Si dudas, este.' },
   { top:1, id:'seedflash', usd:{std:0.027,high:0.027}, n:'Seedream 5.0 Flash', p:'Higgsfield · fal · WaveSpeed', refs:10, tag:'El más barato', info:'Muy bien cuando sale ella sola: retratos, ropa, peinados, expresiones. Con más gente puede repetir su cara.' },
   { top:1, id:'gptimg', usd:{std:0.039,high:0.165},    n:'GPT Image 2.5',     p:'Higgsfield · fal · WaveSpeed · Wiro', refs:8, tag:'El mejor para «Misma foto»', info:'Cambia a la persona de una foto sin tocar la escena y separa bien a varias personas.' },
@@ -1437,6 +1440,7 @@ const VSPEC = {
   hwanp:{dur:[2,45],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
   k45:{dur:[3,45],res:{'480p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9','21:9']},
   muse2:{dur:[4,30],res:{'720p':''},ar:['9:16','3:4','1:1','4:3','16:9','21:9']},
+  magi2:{dur:[4,30],res:{'1080p':''},ar:['9:16','3:4','1:1','4:3','16:9','21:9']},
   wan30:{dur:[2,30],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9']},
   wan30p:{dur:[2,30],res:{'480p':'','720p':'','1080p':''},ar:['auto','9:16','3:4','1:1','4:3','16:9']},
   wan27:{dur:[2,15],res:{'720p':'','1080p':''},ar:['9:16','3:4','1:1','4:3','16:9']},
@@ -1486,6 +1490,7 @@ const VID_MODELS = [
   { top:1, id:'hwan', maxDur:45, n:'HappyWan (Wan 4.0)', p:'fal · WaveSpeed · Wiro', cheap:'fal o WaveSpeed: $0.05/s (480p); fal con 50% de descuento hasta 14 ene', refs:50, tarifa:'fal: $0.05–0.20/s', info:'De Alibaba: hasta 45 s con audio, primer/último fotograma y hasta 70 referencias (50 imágenes, 10 vídeos, 10 audios).' },
   { id:'hwanp', maxDur:45, n:'HappyWan Prime', p:'WaveSpeed · Wiro', cheap:'WaveSpeed: $0.07/s', refs:50, tarifa:'WaveSpeed: $0.07/s', info:'La versión top de HappyWan: más calidad y fidelidad.' },
   { id:'muse2', maxDur:30, n:'Muse Video 2', p:'Higgsfield · fal · WaveSpeed', cheap:'fal: $0.08/s (medio precio hasta 1 ene; WaveSpeed $0.088/s). Higgsfield da gens gratis', refs:20, tarifa:'fal: $0.08/s', info:'De Meta: 4 a 30 s en 720p con voz y sonido, hasta 20 imágenes de referencia. No admite personas famosas ni personajes de estudio.' },
+  { top:1, id:'magi2', maxDur:30, n:'MAGI-2', p:'Higgsfield · fal · WaveSpeed', refs:10, tarifa:'$0.08/s (Higgsfield API y WaveSpeed) · fal $0.10/s', cheap:'WaveSpeed o Higgsfield API: $0.08/s (1080p fijo)', info:'De Sand AI: hasta 30 s en 1080p con audio, primer/último fotograma y hasta 10 imágenes, 5 vídeos y 5 audios de referencia. Más lento de render.' },
   { id:'wan30', maxDur:30,  n:'Wan 3.0', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.05–0.20/s', info:'Hasta 30 s, audio nativo, primer/último fotograma y hasta 10 referencias (imagen, vídeo y audio).' },
   { id:'wan30p', maxDur:30, n:'Wan 3.0 Prime', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.068–0.28/s', info:'La versión top de Wan 3.0: más calidad y fidelidad. Hasta 30 s con audio.' },
   { id:'wan27',  n:'Wan 2.7', p:'Higgsfield · fal · WaveSpeed · Wiro · Pollo', refs:2, tarifa:'fal: $0.10–0.15/s', info:'Imagen a vídeo con primer y último fotograma, hasta 15 s.' },
