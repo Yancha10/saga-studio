@@ -290,6 +290,7 @@ body.coldrag *{cursor:col-resize!important}
 /* creaciones: sub column */
 .cre{display:grid;grid-template-columns:220px 1fr;min-height:100%}
 .folders{border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.projbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut,#9a9a9a);margin-bottom:4px}.projbar>span{display:flex;align-items:center;gap:6px}.projbtn{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;background:transparent;color:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.projmini{justify-content:center;margin:0 auto 8px;width:fit-content;background:var(--bg);border-radius:999px;padding:3px 4px 3px 12px;position:relative;z-index:2;box-shadow:0 0 0 6px var(--bg)}.projbtn.on{border-color:#ec4899;color:#f9a8d4}
 .fold-it{height:34px;border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 10px;font-size:12px;justify-content:space-between;transition:.2s}
 .fold-it:hover{background:var(--panel)}
 .fold-it.on{background:var(--acc);color:var(--accInk)}
@@ -1583,6 +1584,8 @@ function stateProblem(raw) { // '' si se puede usar; si no, por qué
   if (!Array.isArray(raw.chars) || !raw.chars.some(isObj)) return 'no tiene ningún personaje válido';
   return '';
 }
+const projOn = () => (S.proj && S.folders.some(f => f.id === S.proj)) ? S.proj : '';
+const projName = id => (S.folders.find(f => f.id === id) || {}).name || '';
 function upgradeState(raw) { // devuelve un estado completo; nunca toca el original
   const D = defaultState(); const s = Object.assign(defaultState(), raw);
   for (const k of ['chars','fototeca','filmoteca','creaciones','audios','trash','feedback','folders']) s[k] = Array.isArray(s[k]) ? s[k].filter(isObj) : [];
@@ -2127,7 +2130,7 @@ R.crear = () => {
     <div class="between mcnt"><span class="lbl">Imágenes</span><div class="row" style="gap:10px"><div class="stepper"><button data-a="cnt-">−</button><b>${S.img.count}</b><button data-a="cnt+">＋</button></div></div></div>
     ${nsfwRow('Solo Seedream 5.0 Pro · sin vestidor')}</div>
     ${platformRow('img')}
-    <div class="sticky-gen">${viaModel('img') ? `<button class="btn acc big" data-a="genImg">Generar con ${esc(PNAME[viaModel('img').provider])}</button>
+    <div class="sticky-gen">${projLine()}${viaModel('img') ? `<button class="btn acc big" data-a="genImg">Generar con ${esc(PNAME[viaModel('img').provider])}</button>
     <p class="note" style="text-align:center;margin-top:8px">${esc(viaModel('img').name)} · se cobra en tu cuenta del servicio. Lo verás en Creaciones al terminar.</p>` : `<button class="btn acc big" data-a="genImg">${S.nsfw ? '🔥 ' : ''}Generar · ${model.usd ? money(imgUsd(model, S.img.quality) * S.img.count) : S.img.count}</button>
     <p class="note" style="text-align:center;margin-top:8px">Copia el prompt y sus referencias, genera en ${esc(model.n)} e importa aquí el resultado.</p>`}</div>`;
   const items = S.creaciones.filter(x => x.kind === 'img' && !x.trash && x.char === c.id);
@@ -2171,7 +2174,7 @@ R.video = () => {
       <p class="note">Sube un vídeo de 4 a 30 s con una persona. Tu personaje hará lo mismo. ${esc(mm.n)}: ${esc(mm.tarifa)} (tarifa de referencia). El vídeo final lleva tu audio original.</p>
       ${nsfwRow(mm.nsfw ? 'Solo con motores Seedance' : 'Elige un motor Seedance para usarlo')}
       ${genRow('motion')}
-      <div class="sticky-gen"><button class="btn acc big" data-a="genMotion">${viaModel('motion') ? 'Recrear con ' + esc(PNAME[viaModel('motion').provider]) : (S.nsfw && mm.nsfw ? '🔥 ' : '') + 'Recrear el vídeo'}</button></div>`;
+      <div class="sticky-gen">${projLine()}<button class="btn acc big" data-a="genMotion">${viaModel('motion') ? 'Recrear con ' + esc(PNAME[viaModel('motion').provider]) : (S.nsfw && mm.nsfw ? '🔥 ' : '') + 'Recrear el vídeo'}</button></div>`;
   } else {
     side = `${head}${charBox}
       <div class="tiles">${['prenda','peinado','lugar'].map(k => tile(k)).join('')}</div>
@@ -2189,7 +2192,7 @@ R.video = () => {
       <p class="note">${esc(vm.n)}: ${esc(vm.info)}${vm.tarifa ? ' · ' + esc(vm.tarifa) : ''}${vm.cheap ? '<br><b>💲 Opción más barata:</b> ' + esc(vm.cheap) : ''}</p>`)}
       ${secOpen('vprompt', 'Prompt montado', 'se actualiza solo', `<textarea class="prompt" readonly style="min-height:240px">${esc(buildVidPrompt())}</textarea><button class="btn sm" data-copy="${esc(buildVidPrompt())}">Copiar prompt</button>`)}
       ${nsfwRow(vm.nsfw ? 'Solo con Seedance 2.0 y 2.5' : 'Elige Seedance para usarlo')}
-      <div class="sticky-gen"><button class="btn acc big" data-a="genVid">${viaModel('vid') ? 'Generar con ' + esc(PNAME[viaModel('vid').provider]) : (S.nsfw && vm.nsfw ? '🔥 ' : '') + 'Generar vídeo'}</button></div>`;
+      <div class="sticky-gen">${projLine()}<button class="btn acc big" data-a="genVid">${viaModel('vid') ? 'Generar con ' + esc(PNAME[viaModel('vid').provider]) : (S.nsfw && vm.nsfw ? '🔥 ' : '') + 'Generar vídeo'}</button></div>`;
   }
   const items = S.creaciones.filter(x => x.kind === 'vid' && !x.trash);
   const imgs = S.creaciones.filter(x => x.kind === 'img' && !x.trash);
@@ -2224,13 +2227,24 @@ R.audio = () => {
       <label class="row note"><input type="checkbox" data-acheck="limpiar" ${a.limpiar ? 'checked' : ''} style="width:auto"> Quitar el ruido de fondo</label>` : ''}
     ${a.modo === 'voz' ? `<div class="stack"><div class="between"><span class="lbl">Estabilidad</span><b>${a.est}</b></div><input type="range" min="0" max="1" step="0.05" value="${a.est}" data-arange="est"><p class="note">Menos estabilidad = más expresiva; más = más uniforme.</p></div>` : ''}
     <p class="note">${esc(m[1])}: ${esc(m[2])} (tarifa de referencia).</p>
-    <div class="sticky-gen"><button class="btn acc big" data-a="genAudio">Generar audio</button></div>`;
+    <div class="sticky-gen">${projLine()}<button class="btn acc big" data-a="genAudio">Generar audio</button></div>`;
   const stage = `<div class="ghead"><span class="lbl">Mis audios · ${S.audios.length}</span><div class="r"><button class="btn sm" data-a="importAudio">⇩ Importar audio</button></div></div>
     ${S.audios.length ? `<div class="audlist">${S.audios.map(x => `<div class="audrow"><span class="audic">${ic((AUDIO_MODES.find(m => m[0] === x.modo) || [])[3] || 'wave', 'width="18" height="18"')}</span><div><b>${esc(x.texto || x.name || 'Audio')}</b><small>${esc(x.model || '')} · ${esc(x.date)}${x.cost ? ' · ' + money(x.cost) : ''}</small><audio controls src="${src(x.media)}"></audio></div><button class="btn sm ghost" data-auddel="${x.id}">${ic('trash', 'width="14" height="14"')}</button></div>`).join('')}</div>`
       : empty('Aquí aparecerán tus audios', 'Escribe lo que tiene que decir tu personaje y pulsa Generar. Luego puedes usarlo en Crear vídeo para que lo diga moviendo la boca.')}`;
   return { side, stage };
 };
 /* ============ CREACIONES ============ */
+function projLine() { const pj = projOn(); return `<div class="projbar projmini"><span>${ic('folder', 'width="13" height="13"')} Se guarda en</span><button class="projbtn ${pj ? 'on' : ''}" data-a="pickProj">${pj ? esc(projName(pj)) : 'Sin proyecto'} ▾</button></div>`; }
+function projSide(fid) {
+  const P = S.folders.find(x => x.id === fid); const C = S.creaciones.filter(x => x.folder === fid && !x.trash); const Au = S.audios.filter(x => x.folder === fid);
+  const nI = C.filter(x => x.kind === 'img').length, nV = C.filter(x => x.kind === 'vid').length; const usd = C.reduce((a, x) => a + (+x.cost || 0), 0) + Au.reduce((a, x) => a + (+x.cost || 0), 0); const on = projOn() === fid;
+  return `<div class="stack"><span class="lbl">Proyecto</span><h2 style="margin:0">${esc(P.name)}</h2>${P.note ? `<p class="note" style="white-space:pre-wrap">${esc(P.note)}</p>` : ''}
+    <div class="meta"><span>${nI} imágenes</span><span>${nV} vídeos</span><span>${Au.length} audios</span>${usd ? `<span>${money(usd)}</span>` : ''}</div>
+    <button class="btn ${on ? 'acc' : ''} wide" data-a="projActivate">${on ? '● Activo: lo nuevo se guarda aquí' : 'Guardar aquí lo que genere'}</button>
+    <div class="row"><button class="btn wide" data-a="projEdit">✎ Editar</button><button class="btn" data-a="projDel" title="Borrar proyecto">${ic('trash', 'width="15" height="15"')}</button></div>
+    ${Au.length ? `<span class="lbl" style="margin-top:8px">Audios</span>${Au.map(a => `<div class="stack" style="gap:4px"><small class="note">${esc(String(a.texto || '').slice(0, 80))}</small><audio controls preload="none" src="${src(a.media)}" style="width:100%"></audio></div>`).join('')}` : ''}
+    <button class="btn" data-a="importResult">⇩ Importar resultado</button><button class="btn" data-a="selMode">☑ Añadir o quitar varias</button></div>`;
+}
 R.creaciones = () => {
   const all = S.creaciones; const f = S.creFolder;
   let items = f === 'trash' ? [] : all.filter(x => !x.trash && (f === 'all' || (f === 'fav' ? x.fav : x.folder === f)));
@@ -2242,17 +2256,18 @@ R.creaciones = () => {
     <div class="detimg" data-a="openBig">${p.kind === 'vid' ? `<video src="${src(p.media)}" controls loop></video>` : `<img src="${src(p.media)}">`}</div>
     <div class="meta">${p.model ? `<b>${esc(p.model)}</b>` : ''}${p.cost ? `<span>${money(p.cost)}</span>` : ''}${p.folder ? `<span>▱ ${esc((S.folders.find(x => x.id === p.folder) || {}).name || '')}</span>` : ''}</div>
     <div class="row"><button class="btn acc wide" data-a="openBig">⤢ Abrir en grande</button><a class="btn" title="Descargar" href="${src(p.media)}" download="saga-${p.id}">${ic('down', 'width="15" height="15"')}</a></div>
-    <div class="row"><button class="btn wide" data-a="toFolder">Mover a carpeta</button><button class="btn" data-a="trashCre" title="A la papelera">${ic('trash', 'width="15" height="15"')}</button></div>
+    <div class="row"><button class="btn wide" data-a="toFolder">Mover a proyecto</button><button class="btn" data-a="trashCre" title="A la papelera">${ic('trash', 'width="15" height="15"')}</button></div>
     ${p.kind === 'img' ? '<button class="btn wide" data-a="creToVideo">🎬 Animar en Vídeo</button><button class="btn wide" data-a="creAsRef">↺ Recrear (usar como imagen a copiar)</button>' : '<div class="row"><button class="btn wide" data-a="creToMotion">✦ Motion control</button><button class="btn wide" data-a="creToRefs">＋ Como referencia</button></div>'}
     ${p.prompt ? `<div class="promptbox">${esc(p.prompt)}</div><button class="btn wide" data-copy="${esc(p.prompt)}">Copiar prompt</button>` : ''}`
+    : S.folders.some(x => x.id === f) ? projSide(f)
     : `<div class="stack"><span class="lbl">Galería</span><p class="note">${all.filter(x => !x.trash).length} creaciones (${all.filter(x => x.kind === 'img' && !x.trash).length} imágenes · ${all.filter(x => x.kind === 'vid' && !x.trash).length} vídeos), de más nueva a más antigua. Filtra arriba y haz clic en una para abrirla con su ficha; con ‹ › pasas a la siguiente.</p><button class="btn acc" data-a="importResult">⇩ Importar resultado</button><button class="btn" data-a="selMode">☑ Seleccionar varias</button></div>`;
   const fol = [['all','Todas', all.filter(x => !x.trash).length], ['fav','Favoritas', all.filter(x => x.fav && !x.trash).length]];
   const stage = `<div class="cre">
     <div class="folders"><span class="lbl" style="padding:0 10px 6px">Mis creaciones</span>
       ${fol.map(([id, t, n]) => `<button class="fold-it ${f === id ? 'on' : ''}" data-folder="${id}"><span>${id === 'fav' ? '♥' : '▤'} ${t}</span><span class="n">${n}</span></button>`).join('')}
-      <span class="lbl" style="padding:14px 10px 6px">Carpetas</span>
-      ${S.folders.map(x => `<button class="fold-it ${f === x.id ? 'on' : ''}" data-folder="${x.id}"><span>▱ ${esc(x.name)}</span><span class="n">${all.filter(y => y.folder === x.id && !y.trash).length}</span></button>`).join('')}
-      <button class="fold-it" data-a="newFolder"><span class="mut">＋ Nueva carpeta</span></button>
+      <span class="lbl" style="padding:14px 10px 6px">Proyectos</span>
+      ${S.folders.map(x => `<button class="fold-it ${f === x.id ? 'on' : ''}" data-folder="${x.id}"><span>${x.id === projOn() ? '●' : '▱'} ${esc(x.name)}</span><span class="n">${all.filter(y => y.folder === x.id && !y.trash).length}</span></button>`).join('')}
+      <button class="fold-it" data-a="newFolder"><span class="mut">＋ Nuevo proyecto</span></button>
       <div style="flex:1"></div>
       <button class="fold-it" data-a="papelera"><span>${ic('trash', 'width="13" height="13"')} Papelera</span><span class="n">${S.trash.length}</span></button>
     </div>
@@ -2518,7 +2533,7 @@ function renderSelBar() {
   let b = $('#selbar');
   if (!S.selMode) { b && b.remove(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'selbar'; document.body.appendChild(b); }
-  b.innerHTML = `<span><b>${S.selected.length}</b> seleccionadas</span><button class="btn" data-a="selFolder">▱ Carpeta</button><button class="btn" data-a="selUnfolder">Quitar de la carpeta</button><button class="btn acc" data-a="selDl">⇩ Descargar</button><button class="btn" data-a="selTrash">${ic('trash', 'width="14" height="14"')}</button><button class="btn" data-a="selMode">✕</button>`;
+  b.innerHTML = `<span><b>${S.selected.length}</b> seleccionadas</span><button class="btn" data-a="selFolder">▱ Proyecto</button><button class="btn" data-a="selUnfolder">Quitar del proyecto</button><button class="btn acc" data-a="selDl">⇩ Descargar</button><button class="btn" data-a="selTrash">${ic('trash', 'width="14" height="14"')}</button><button class="btn" data-a="selMode">✕</button>`;
 }
 /* ============ ventanas ============ */
 function importResultModal(kind = 'img', prompt = '', refs = [], mname = '') {
@@ -2540,7 +2555,7 @@ function importResultModal(kind = 'img', prompt = '', refs = [], mname = '') {
       const n0 = files.length; files = await okFiles(files); const nBad = n0 - files.length;
       if (!files.length) return n0 ? null : toast('Añade al menos una foto o un vídeo');
       const cost = +sc.querySelector('#impc').value || 0; const m = sc.querySelector('#impm').value;
-      try { for (const [i, f] of files.entries()) S.creaciones.unshift({ id: uid(), kind: f.type.startsWith('video') ? 'vid' : 'img', media: await putMedia(f), prompt, model: m, cost: i === 0 ? cost : 0, date: today(), t: now(), fav: false, folder: '', char: S.active, trash: false, nsfw: !!S.nsfw || undefined }); } finally { save(); render(); } // si uno falla, lo anterior queda guardado
+      try { for (const [i, f] of files.entries()) S.creaciones.unshift({ id: uid(), kind: f.type.startsWith('video') ? 'vid' : 'img', media: await putMedia(f), prompt, model: m, cost: i === 0 ? cost : 0, date: today(), t: now(), fav: false, folder: (S.section === 'creaciones' && S.folders.some(x => x.id === S.creFolder)) ? S.creFolder : projOn(), char: S.active, trash: false, nsfw: !!S.nsfw || undefined }); } finally { save(); render(); } // si uno falla, lo anterior queda guardado
       S.mv = S.mv || {}; S.mv[S.section] = 1; save(); closeModal(); render(); toast('Guardado en Creaciones' + (nBad ? ` · ${nBad} archivo(s) no válidos, no se han añadido` : ''), nBad ? 4500 : 2400);
     };
   });
@@ -3143,15 +3158,19 @@ const A = {
   vidSheet() { S.vid.useSheet = !S.vid.useSheet; save(); render(); },
   importResult(e) { importResultModal(e.target.closest('[data-kind]')?.dataset.kind || (S.section === 'video' ? 'vid' : 'img')); },
   openBig() { const p = curCre(); if (p) lightbox(p.id); },
-  toFolder(e) { const r = rectOf(e); menu(r.left, r.bottom + 6, [{ t:'Sin carpeta', fn: () => setFolder([S.picked.cre], '') }, ...S.folders.map(f => ({ t: f.name, icon:'folder', fn: () => setFolder([S.picked.cre], f.id) })), '-', { t:'＋ Nueva carpeta', fn: async () => { const id = await A.newFolder(); if (id) setFolder([S.picked.cre], id); } }]); },
-  async newFolder() { const o = await textModal('Nueva carpeta', [['n','Nombre','Ej.: Carrusel Lofoten']]); if (!o || !o.n) return; const id = uid(); S.folders.push({ id, name: o.n }); save(); render(); return id; },
+  toFolder(e) { const r = rectOf(e); menu(r.left, r.bottom + 6, [{ t:'Sin proyecto', fn: () => setFolder([S.picked.cre], '') }, ...S.folders.map(f => ({ t: f.name, icon:'folder', fn: () => setFolder([S.picked.cre], f.id) })), '-', { t:'＋ Nuevo proyecto', fn: async () => { const id = await A.newFolder(); if (id) setFolder([S.picked.cre], id); } }]); },
+  pickProj(e) { const r = rectOf(e); menu(r.left, r.bottom + 6, [{ head: 'Lo nuevo se guarda en' }, { t: (projOn() ? '' : '✓ ') + 'Sin proyecto', fn: () => { S.proj = ''; save(); render(); } }, ...S.folders.map(f => ({ t: (f.id === projOn() ? '✓ ' : '') + f.name, icon: 'folder', fn: () => { S.proj = f.id; save(); render(); toast('Lo que generes irá a «' + f.name + '»'); } })), '-', { t: '＋ Nuevo proyecto', fn: async () => { const id = await A.newFolder(); if (id) { S.proj = id; save(); render(); toast('Lo que generes irá a «' + projName(id) + '»'); } } }]); },
+  projActivate() { const f = S.creFolder; if (!S.folders.some(x => x.id === f)) return; S.proj = S.proj === f ? '' : f; save(); render(); toast(S.proj ? 'Lo que generes irá a «' + projName(f) + '»' : 'Lo nuevo ya no se guarda en ningún proyecto'); },
+  async projEdit() { const p = S.folders.find(x => x.id === S.creFolder); if (!p) return; const o = await textModal('Editar proyecto', [['n', 'Nombre', '', false, p.name], ['d', 'Nota', 'De qué va, entregas, fechas…', true, p.note || '']]); if (!o || !o.n) return; p.name = o.n; p.note = o.d || ''; save(); render(); },
+  async projDel() { const p = S.folders.find(x => x.id === S.creFolder); if (!p) return; if (!(await ask(`¿Borrar el proyecto «${p.name}»?\n\nSus imágenes, vídeos y audios NO se borran: quedan en Mis creaciones sin proyecto.`))) return; S.creaciones.forEach(x => { if (x.folder === p.id) x.folder = ''; }); S.audios.forEach(x => { if (x.folder === p.id) x.folder = ''; }); S.folders = S.folders.filter(x => x.id !== p.id); if (S.proj === p.id) S.proj = ''; S.creFolder = 'all'; save(); render(); toast('Proyecto borrado'); },
+  async newFolder() { const o = await textModal('Nuevo proyecto', [['n','Nombre','Ej.: Eclipse Galicia'], ['d','Nota (opcional)','De qué va, entregas, fechas…']]); if (!o || !o.n) return; const id = uid(); S.folders.push({ id, name: o.n, note: o.d || '', t: now() }); save(); render(); return id; },
   trashCre() { const p = curCre(); if (!p) return; p.trash = true; toTrash('creacion', p, p.model || 'Creación', p.kind === 'img' ? p.media : ''); S.picked.cre = ''; save(); render(); toast('Movida a la papelera'); },
   creToVideo() { const p = curCre(); if (!p) return; S.vid.que = 'crear'; S.vid.startRef = p.media; save(); go('video'); },
   creToMotion() { const p = curCre(); if (!p) return; S.vid.que = 'recrear'; S.vid.motionRef = p.media; save(); go('video'); toast('Listo para Motion control'); },
   creToRefs() { const p = curCre(); if (!p) return; if (!S.refs.includes(p.media)) S.refs.push(p.media); S.imgMode = 'pro'; save(); toast('Añadida a las referencias de Imagen'); },
   creAsRef() { const p = curCre(); if (!p) return; S.copyRef = p.media; S.img.prompt = ''; save(); go('crear'); },
   selMode() { S.selMode = !S.selMode; S.selected = []; render(); },
-  selFolder(e) { const r = rectOf(e); menu(r.left, r.top - 200, [...S.folders.map(f => ({ t: f.name, icon:'folder', fn: () => setFolder(S.selected, f.id) })), '-', { t:'＋ Nueva carpeta', fn: async () => { const id = await A.newFolder(); if (id) setFolder(S.selected, id); } }]); },
+  selFolder(e) { const r = rectOf(e); menu(r.left, r.top - 200, [...S.folders.map(f => ({ t: f.name, icon:'folder', fn: () => setFolder(S.selected, f.id) })), '-', { t:'＋ Nuevo proyecto', fn: async () => { const id = await A.newFolder(); if (id) setFolder(S.selected, id); } }]); },
   selUnfolder() { setFolder(S.selected, ''); },
   selDl() { S.creaciones.filter(x => S.selected.includes(x.id)).forEach((x, i) => setTimeout(() => { const a = document.createElement('a'); a.href = src(x.media); a.download = 'saga-' + x.id; a.click(); }, i * 250)); },
   selTrash() { S.creaciones.filter(x => S.selected.includes(x.id)).forEach(p => { p.trash = true; toTrash('creacion', p, p.model || 'Creación', p.kind === 'img' ? p.media : ''); }); S.selected = []; S.selMode = false; save(); render(); toast('Movidas a la papelera'); },
@@ -3249,7 +3268,7 @@ function importAudioModal(prompt) {
     const dz = sc.querySelector('#adz'); const setF = f => { file = f; sc.querySelector('#adt').textContent = f.name; };
     dz.onclick = async () => { const [f] = await pickFiles('audio/*,video/*'); f && setF(f); };
     dz.ondragover = e => e.preventDefault(); dz.ondrop = e => { e.preventDefault(); e.stopPropagation(); e.dataTransfer.files[0] && setF(e.dataTransfer.files[0]); };
-    sc.querySelector('#aok').onclick = async () => { if (!file) return toast('Añade el audio'); S.audios.unshift({ id: uid(), modo: a.modo, texto: a.texto || a.escena || file.name, model: sc.querySelector('#am').value, cost: +sc.querySelector('#ac').value || 0, media: await putMedia(file), date: today(), t: now() }); save(); closeModal(); render(); toast('Guardado en Mis audios'); };
+    sc.querySelector('#aok').onclick = async () => { if (!file) return toast('Añade el audio'); S.audios.unshift({ id: uid(), modo: a.modo, texto: a.texto || a.escena || file.name, model: sc.querySelector('#am').value, cost: +sc.querySelector('#ac').value || 0, media: await putMedia(file), date: today(), t: now(), folder: projOn() }); save(); closeModal(); render(); toast(projOn() ? 'Guardado en Mis audios y en «' + projName(projOn()) + '»' : 'Guardado en Mis audios'); };
   });
 }
 /* ---------- paquete del vestidor de Notion (saga-vestidor.json, con imágenes dentro) ---------- */
@@ -3566,7 +3585,7 @@ A.importNotionFolder = async () => {
   S.filter.vestidor = 'Mi Notion'; save(); closeModal(); render();
   toast(`${n} prendas nuevas, ${upd} actualizadas, ${imgs} imágenes`);
 };
-function setFolder(ids, fid) { S.creaciones.filter(x => ids.includes(x.id)).forEach(p => p.folder = fid); save(); render(); toast(fid ? 'Guardado en la carpeta' : 'Sacado de la carpeta'); }
+function setFolder(ids, fid) { S.creaciones.filter(x => ids.includes(x.id)).forEach(p => p.folder = fid); save(); render(); toast(fid ? 'Guardado en «' + projName(fid) + '»' : 'Sacado del proyecto'); }
 async function addToRefLib(key, fs) { fs = await okFiles(fs, key === 'filmoteca' ? ['video', 'image'] : ['image', 'video']); try { for (const f of fs) S[key].unshift({ id: uid(), media: await putMedia(f), prompt: '', model: '', cat: '', escena: '', date: today(), fav: false, n: S[key].length + 1 }); } finally { save(); render(); } if (fs.length) toast(fs.length + ' añadido(s)'); }
 async function addToLib(lib, fs) { const L = LIBS[lib]; fs = await okFiles(fs, ['image']); try { for (const f of fs) S.libs[lib].unshift({ id: uid(), name: lib === 'vestidor' ? 'Prenda Nº ' + (S.libs[lib].length + 1) : f.name.replace(/\.[^.]+$/, ''), cat: L.cats[0] || '', tags: lib === 'vestidor' ? ['Nueva'] : [], img: await putMedia(f), desc: '' }); } finally { if (fs.length && S.libs[lib][0]) S.picked[lib] = S.libs[lib][0].id; save(); render(); } }
 
@@ -4275,7 +4294,7 @@ async function jobFinish(id, r, g) {
       catch (e) { bad.push(u); continue; }
       if (!alive(g)) return;
       try { const media = await putMedia(f); const cid = uid(); const first = !j0.cre.length;
-        S.creaciones.unshift({ id: cid, kind: f.type.startsWith('video') ? 'vid' : 'img', media, prompt: j0.prompt, model: j0.mname + ' · ' + PNAME[j0.provider], cost: first && j0.cost > 0 ? +(+j0.cost).toFixed(4) : 0, date: today(), t: now(), fav: false, folder: '', char: j0.char || S.active, trash: false,
+        S.creaciones.unshift({ id: cid, kind: f.type.startsWith('video') ? 'vid' : 'img', media, prompt: j0.prompt, model: j0.mname + ' · ' + PNAME[j0.provider], cost: first && j0.cost > 0 ? +(+j0.cost).toFixed(4) : 0, date: today(), t: now(), fav: false, folder: (j0.proj && S.folders.some(f => f.id === j0.proj)) ? j0.proj : '', char: j0.char || S.active, trash: false,
           gen: { provider: j0.provider, providerModelId: j0.pid, familyId: j0.family || '', version: j0.ver || '', modelName: j0.mname, params: j0.pub || {}, jobId: j0.id, cost: j0.cost > 0 ? { usd: +j0.cost, st: 'known' } : { st: j0.pst || 'unk' } } });
         writeState(); j0.got.push(u); j0.cre.push(cid); jobUpd(id, j => { j.got = j0.got.slice(); j.cre = j0.cre.slice(); j.dl = now(); }); render(); }
       catch (e) { bad.push(u); toast(e.message || 'No se pudo guardar el resultado', 5000); }
@@ -4347,7 +4366,7 @@ async function directGen(kind, prompt, refs) {
     if (promptId) params[promptId] = prompt;
     const pub = Object.assign({}, params); delete pub[promptId];
     const tier = det.price && det.price.tiers && det.price.tiers.find(t => Object.entries(t.in).every(([k, v]) => String(params[k]) === String(v)));
-    const job = { id: 'j' + uid() + uid(), acc: ACC.id, provider: m.provider, pid: m.pid, mkey: m.key, mname: m.name, family: m.family, ver: m.ver, kind, char: S.active, prompt, params, pub, schema, refParam: (sc.querySelector('#gpref') || {}).value || '',
+    const job = { id: 'j' + uid() + uid(), acc: ACC.id, provider: m.provider, pid: m.pid, mkey: m.key, mname: m.name, family: m.family, ver: m.ver, kind, char: S.active, proj: projOn(), prompt, params, pub, schema, refParam: (sc.querySelector('#gpref') || {}).value || '',
       pst: tier ? 'known' : (det.price || m.price || {}).st || 'unk', status: 'submitting', t: now(), u: now(), tries: 0 };
     closeModal();
     const a = jobsGet(); a.unshift(job); if (!jobsSet(a)) return toast('No hay espacio en este dispositivo para guardar el trabajo', 4500);
