@@ -1482,10 +1482,10 @@ const VID_MODELS = [
   { top:1, id:'veo31', maxDur:8, n:'Veo 3.1', p:'Higgsfield · fal · WaveSpeed · Wiro · Pollo', refs:3, tarifa:'', info:'El de más calidad (y el más caro).' },
   { top:1, id:'h3',    n:'Minimax H3 Max', p:'Higgsfield · fal', refs:2, tarifa:'', info:'Muy expresivo en caras y gestos.' },
   { top:1, id:'k25',   n:'Kling 2.5', p:'WaveSpeed', refs:1, tarifa:'', info:'Imagen a vídeo barato y estable.' },
-  { top:1, id:'k45',  maxDur:45, n:'Kling 4.5 Preview', p:'fal · WaveSpeed · Wiro', refs:1, tarifa:'fal: $0.049/s (borrador 480p) · $0.197/s (1080p)', info:'Nuevo (preview): hasta 45 s de una tacada, audio estéreo y primer/último fotograma. Primero un borrador barato en 480p.' },
-  { top:1, id:'hwan', maxDur:45, n:'HappyWan (Wan 4.0)', p:'fal · WaveSpeed · Wiro', refs:50, tarifa:'fal: $0.05–0.20/s', info:'De Alibaba: hasta 45 s con audio, primer/último fotograma y hasta 70 referencias (50 imágenes, 10 vídeos, 10 audios).' },
-  { id:'hwanp', maxDur:45, n:'HappyWan Prime', p:'WaveSpeed · Wiro', refs:50, tarifa:'WaveSpeed: $0.07/s', info:'La versión top de HappyWan: más calidad y fidelidad.' },
-  { id:'muse2', maxDur:30, n:'Muse Video 2', p:'fal · WaveSpeed', refs:20, tarifa:'fal: $0.08/s', info:'De Meta: 4 a 30 s en 720p con voz y sonido, hasta 20 imágenes de referencia. No admite personas famosas ni personajes de estudio.' },
+  { top:1, id:'k45',  maxDur:45, n:'Kling 4.5 Preview', p:'Higgsfield · fal · WaveSpeed · Wiro', cheap:'fal: borrador 480p a $0.049/s (WaveSpeed $0.066/s; Higgsfield, en créditos)', refs:1, tarifa:'fal: $0.049/s (borrador 480p) · $0.197/s (1080p)', info:'Nuevo (preview): hasta 45 s de una tacada, audio estéreo y primer/último fotograma. Primero un borrador barato en 480p.' },
+  { top:1, id:'hwan', maxDur:45, n:'HappyWan (Wan 4.0)', p:'fal · WaveSpeed · Wiro', cheap:'fal o WaveSpeed: $0.05/s (480p); fal con 50% de descuento hasta 14 ene', refs:50, tarifa:'fal: $0.05–0.20/s', info:'De Alibaba: hasta 45 s con audio, primer/último fotograma y hasta 70 referencias (50 imágenes, 10 vídeos, 10 audios).' },
+  { id:'hwanp', maxDur:45, n:'HappyWan Prime', p:'WaveSpeed · Wiro', cheap:'WaveSpeed: $0.07/s', refs:50, tarifa:'WaveSpeed: $0.07/s', info:'La versión top de HappyWan: más calidad y fidelidad.' },
+  { id:'muse2', maxDur:30, n:'Muse Video 2', p:'Higgsfield · fal · WaveSpeed', cheap:'fal: $0.08/s (medio precio hasta 1 ene; WaveSpeed $0.088/s). Higgsfield da gens gratis', refs:20, tarifa:'fal: $0.08/s', info:'De Meta: 4 a 30 s en 720p con voz y sonido, hasta 20 imágenes de referencia. No admite personas famosas ni personajes de estudio.' },
   { id:'wan30', maxDur:30,  n:'Wan 3.0', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.05–0.20/s', info:'Hasta 30 s, audio nativo, primer/último fotograma y hasta 10 referencias (imagen, vídeo y audio).' },
   { id:'wan30p', maxDur:30, n:'Wan 3.0 Prime', p:'Higgsfield · fal · WaveSpeed · Wiro', refs:10, tarifa:'fal: $0.068–0.28/s', info:'La versión top de Wan 3.0: más calidad y fidelidad. Hasta 30 s con audio.' },
   { id:'wan27',  n:'Wan 2.7', p:'Higgsfield · fal · WaveSpeed · Wiro · Pollo', refs:2, tarifa:'fal: $0.10–0.15/s', info:'Imagen a vídeo con primer y último fotograma, hasta 15 s.' },
@@ -2180,7 +2180,7 @@ R.video = () => {
       ${secOpen('vajustes', 'Ajustes', `${vm.n} · ${v.quality} · ${v.dur}s · ${v.ratio === 'auto' ? 'como la imagen' : v.ratio}`, `
       ${vidAjustes(v, vm)}
       <label class="row note"><input type="checkbox" ${v.audio ? 'checked' : ''} data-vaudio style="width:auto"> Generar audio (voz y ambiente, si el modelo lo admite)</label>
-      <p class="note">${esc(vm.n)}: ${esc(vm.info)}${vm.tarifa ? ' · ' + esc(vm.tarifa) : ''}</p>`)}
+      <p class="note">${esc(vm.n)}: ${esc(vm.info)}${vm.tarifa ? ' · ' + esc(vm.tarifa) : ''}${vm.cheap ? '<br><b>💲 Opción más barata:</b> ' + esc(vm.cheap) : ''}</p>`)}
       ${secOpen('vprompt', 'Prompt montado', 'se actualiza solo', `<textarea class="prompt" readonly style="min-height:240px">${esc(buildVidPrompt())}</textarea><button class="btn sm" data-copy="${esc(buildVidPrompt())}">Copiar prompt</button>`)}
       ${nsfwRow(vm.nsfw ? 'Solo con Seedance 2.0 y 2.5' : 'Elige Seedance para usarlo')}
       <div class="sticky-gen"><button class="btn acc big" data-a="genVid">${viaModel('vid') ? 'Generar con ' + esc(PNAME[viaModel('vid').provider]) : (S.nsfw && vm.nsfw ? '🔥 ' : '') + 'Generar vídeo'}</button></div>`;
@@ -2580,7 +2580,7 @@ function apisModal() {
 }
 function modelInfoModal(vid) {
   const L = vid ? VID_MODELS : IMG_MODELS; const cur = vid ? S.vid.model : S.img.model;
-  modal(`<h2>¿Qué modelo elijo?</h2><p class="note" style="margin-bottom:14px">Para qué es bueno cada uno, en una frase.</p><div class="stack" style="gap:6px">${L.map(m => `<button class="minfo ${m.id === cur ? 'on' : ''}" data-${vid ? 'vidmodel' : 'imgmodel'}="${m.id}" data-close="1"><div class="between"><b>${m.n}</b>${m.tag ? `<em>${esc(m.tag)}</em>` : ''}</div><small>${esc(m.info)}</small><i>${esc(m.p)} · hasta ${m.refs} referencias${m.tarifa ? ' · ' + esc(m.tarifa) : ''}</i></button>`).join('')}</div>`);
+  modal(`<h2>¿Qué modelo elijo?</h2><p class="note" style="margin-bottom:14px">Para qué es bueno cada uno, en una frase.</p><div class="stack" style="gap:6px">${L.map(m => `<button class="minfo ${m.id === cur ? 'on' : ''}" data-${vid ? 'vidmodel' : 'imgmodel'}="${m.id}" data-close="1"><div class="between"><b>${m.n}</b>${m.tag ? `<em>${esc(m.tag)}</em>` : ''}</div><small>${esc(m.info)}</small><i>${esc(m.p)} · hasta ${m.refs} referencias${m.tarifa ? ' · ' + esc(m.tarifa) : ''}</i>${m.cheap ? `<i style="color:#4ade80">💲 Más barata → ${esc(m.cheap)}</i>` : ''}</button>`).join('')}</div>`);
 }
 
 /* ---------- ayuda ---------- */
